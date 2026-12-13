@@ -2,33 +2,30 @@
 
 Painel em **um único arquivo HTML** (HTML/CSS/JS embutidos, sem bibliotecas externas): uma **Digidex estilo Pokédex com essência de Power BI** — fundo digital com grade, glow e binário em CSS puro, artes dos Digimon carregadas da [Digi-API](https://digi-api.com) (com lazy-load) e visuais de BI respondendo aos filtros.
 
-> ⚠️ **Projeto de fã, sem afiliação** com a franquia Digimon. Imagens via Digi-API. HP/ATK/DEF/SPD são **valores ilustrativos** (escala até 150) criados para este painel demonstrativo.
+> ⚠️ **Projeto de fã, sem afiliação** com a franquia Digimon. Dados e imagens via Digi-API. HP/ATK/DEF/SPD são **valores ilustrativos** (a API não fornece stats de batalha): gerados de forma determinística com semente **id + nível**, então são estáveis entre visitas. Os 100 Digimon da coleção curada mantêm stats/níveis de destaque próprios (até o nível **Divino**).
 
-## Coleção — 100 Digimon
+## Coleção — TODOS os Digimon da Digi-API
 
-- **Heróis (54)**: as 8 linhas clássicas (Agumon, Gabumon, Patamon, Gatomon, Tentomon, Palmon, Gomamon e Biyomon) + linhas do Veemon (até Imperialdramon Modo Paladino), Guilmon, Terriermon, Renamon, Frontier (Fogo e Luz) e Shoutmon (até X7 Superior Mode).
-- **Cavaleiros Reais (12)**: Gallantmon/Dukemon e Crimson Mode, Alphamon e Ouryuken, Omnimon/Omegamon e Merciful Mode, Jesmon e GX, UlforceVeedramon e Future Mode, Examon e Magnamon.
-- **Sete Lordes Demônios (11)**: Lucemon (3 formas, até Satan Mode), Belphemon (Sleep/Rage), Beelzemon e Blast Mode, Leviamon, Demon/Creepymon, Barbamon e Lilithmon.
-- **Vilões supremos (14)**: Apocalymon, Millenniummon e ZeedMillenniummon, Diaboromon e Armageddemon, Myotismon e MaloMyotismon, Mestres das Trevas (Piedmon, Machinedramon, MetalSeadramon, Puppetmon), Devimon, BlackWarGreymon e Ordinemon.
-- **Olimpo XII (3 representantes)**: Jupitermon, Apollomon e Dianamon.
-- **Quatro Bestas Sagradas (4)**: Azulongmon/Qinglongmon, Zhuqiaomon, Baihumon e Ebonwumon/Xuanwumon.
-- **Lendas/Mitos (2)**: Susanoomon e Fanglongmon/Huanglongmon.
-
-Níveis do Infantil ao **Divino** (Mega → Ultra → Divino no topo): 13 Infantil, 15 Adulto, 15 Perfeito, 39 Mega, 12 Ultra e 6 Divino.
+- Carrega **todos** os Digimon da API no navegador (total real exibido no KPI — **1.488** na última verificação), paginando `GET /api/v1/digimon?pageSize=500`.
+- Nível e atributo de cada um vêm dos filtros da própria API (`?level=` / `?attribute=`, um conjunto por valor), então os slicers de **atributo** e **nível** são exatos sem baixar 1.488 detalhes.
+- **Categoria** (Herói, Vilão, Cavaleiro Real, Lorde Demônio, Olimpo XII, Quatro Sagrados, Lenda/Mito) vale para a **coleção curada de 100**: linhas clássicas, Veemon até Imperialdramon Paladino, Guilmon, Terriermon, Renamon, Frontier, Shoutmon X7 Superior Mode, Cavaleiros Reais, Sete Lordes Demônios completos, vilões supremos, Quatro Bestas Sagradas, Olimpo XII e lendas (Susanoomon, Fanglongmon).
 
 ## Funcionalidades
 
-- **Cartões de KPI** estilo Power BI: total exibido, poder médio, distribuição por atributo (Vacina/Dados/Vírus/Livre) e o mais forte do filtro.
-- **Segmentações (slicers)** por atributo, nível e **categoria** + busca por nome (tolerante a acentos); todos os visuais recalculam juntos.
-- **Gráfico de barras** de poder médio por nível (Infantil → Divino).
-- **Ficha Digidex**: tela com scanlines, barras HP/ATK/DEF/SPD e **linha de evolução clicável** com miniaturas.
+- **Cartões de KPI** estilo Power BI: exibidos no filtro / total real da API, poder médio, distribuição por atributo e o mais forte do filtro.
+- **Segmentações (slicers)**: busca por nome/id (tolerante a acentos), **atributo**, **nível** (Bebê I → Divino), **🌍 região/field** e **categoria**; todos os visuais recalculam juntos.
+- **Ordenação**: número, **⚔️ ataque maior**, **❤️ HP maior**, poder total, nome e nível.
+- **Região/field** (Nature Spirits, Nightmare Soldiers, Dragon's Roar, Metal Empire, Deep Savers, Wind Guardians, Jungle Troopers, Virus Busters, Dark Area, Unknown): a API ignora `?field=` na lista e `/field/:id` não lista membros, então o painel busca o detalhe de cada Digimon do conjunto filtrado (concorrência limitada a 8, com barra de progresso) e guarda os fields em **cache no navegador** (`localStorage`) — nas próximas visitas o filtro de região é instantâneo. Combinar região com atributo/nível/busca reduz o mapeamento.
+- **Grade em lotes** de 60 com botão "Carregar mais" e imagens `loading="lazy"` — performance com 1.488 itens.
+- **Gráfico de barras** de poder médio por nível sobre o filtro atual.
+- **Ficha Digidex**: arte, tipo, região/field, técnicas e **evoluções anteriores/próximas reais da API** (`priorEvolutions`/`nextEvolutions` do detalhe), clicáveis para navegar.
 - **Botão EVOLUIR ⚡** com animação completa: tremor, partículas de dados digitais, alternância de silhueta entre as formas, barra de progresso, flash e anúncio da nova forma.
 - **Comparação VS**: escolha dois cartões e veja barras espelhadas por atributo, placar e vencedor.
-- Responsivo, acessível (foco visível, `aria-pressed`, `role="status"`, `prefers-reduced-motion`) e imagens com `loading="lazy"`.
+- Responsivo, acessível (foco visível, `aria-pressed`, `role="status"`, `prefers-reduced-motion`).
 
 ## Como rodar
 
-Abra `index.html` no navegador (precisa de internet para carregar as artes da Digi-API) ou sirva a pasta:
+Abra `index.html` no navegador (precisa de internet para a Digi-API) ou sirva a pasta:
 
 ```bash
 python3 -m http.server 8000
@@ -43,4 +40,4 @@ painel-digimon-interativo/
 └── README.md
 ```
 
-Os dados vivem no array `LINHAS` dentro do `<script>` — fácil expandir com novas linhas. Os nomes de arquivo das imagens foram verificados contra a Digi-API (a API usa vários nomes japoneses, ex.: `V-mon`, `Dukemon`, `Beelzebumon`, `Zeed_Millenniumon`).
+A coleção curada vive no objeto `CURADOS` dentro do `<script>` (chave = nome do arquivo de imagem na Digi-API, ex.: `V-mon`, `Dukemon`, `Beelzebumon`, `Zeed_Millenniumon`); todo o restante vem da API em tempo de execução.
