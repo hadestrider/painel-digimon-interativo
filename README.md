@@ -41,3 +41,6 @@ painel-digimon-interativo/
 ```
 
 A coleção curada vive no objeto `CURADOS` dentro do `<script>` (chave = nome do arquivo de imagem na Digi-API, ex.: `V-mon`, `Dukemon`, `Beelzebumon`, `Zeed_Millenniumon`); todo o restante vem da API em tempo de execução.
+
+## Navegação otimizada
+Paginação real (24/48/96 por página, anterior/próxima, números, ir para página), barra fixa com contagem e filtros ativos removíveis, busca instantânea (tecla `/` foca a busca), estado dos filtros/página na URL (hash compartilhável), cards leves com `content-visibility` e imagens lazy, skeletons no carregamento e mapeamento de região em segundo plano sem travar a interface. Todos os 1.488 Digimon e filtros/ordenação/evolução/VS mantidos.

@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Digidex BI — Painel Digimon Interativo</title>
+<link rel="preconnect" href="https://digi-api.com" crossorigin>
+<link rel="dns-prefetch" href="https://digi-api.com">
 <meta name="description" content="Painel estilo Digidex com essência de Power BI: KPIs, segmentações, gráficos, comparação e animação de evolução. Atributos ilustrativos.">
 <style>
 :root{
@@ -98,21 +100,22 @@ input[type=search]{width:100%;padding:12px 14px;border-radius:12px;border:1px so
 /* ===== Layout principal ===== */
 .layout{display:grid;grid-template-columns:1.65fr 1fr;gap:18px;align-items:start}
 @media(max-width:1020px){.layout{grid-template-columns:1fr}}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:12px}
 .card{background:linear-gradient(170deg,rgba(255,255,255,.06),transparent 42%),var(--panel);
   border:1px solid var(--border);border-radius:var(--radius);padding:14px;cursor:pointer;
   transition:transform .18s,border-color .18s,box-shadow .18s;position:relative;overflow:hidden}
 .card::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:var(--cor,var(--cyan))}
 .card:hover{transform:translateY(-4px);border-color:var(--cor,var(--cyan));box-shadow:0 16px 34px rgba(0,0,0,.45),0 0 20px color-mix(in srgb,var(--cor,var(--cyan)) 35%,transparent)}
 .card.selecionado{border-color:var(--yellow);box-shadow:0 0 0 2px var(--yellow),0 16px 34px rgba(0,0,0,.45)}
-.card .art{height:168px;display:grid;place-items:center;border-radius:14px;margin-bottom:10px;
+.card{content-visibility:auto;contain-intrinsic-size:auto 292px}
+.card .art{height:118px;display:grid;place-items:center;border-radius:14px;margin-bottom:10px;
   background:
     radial-gradient(circle at 50% 78%,color-mix(in srgb,var(--cor,var(--cyan)) 38%,transparent),transparent 62%),
     linear-gradient(rgba(76,201,240,.10) 1px,transparent 1px),
     linear-gradient(90deg,rgba(76,201,240,.10) 1px,transparent 1px),
     rgba(7,11,30,.55);
   background-size:auto,26px 26px,26px 26px,auto}
-.card img{max-height:158px;max-width:92%;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55));transition:transform .2s}
+.card img{max-height:108px;max-width:92%;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55));transition:transform .2s}
 .card:hover img{transform:scale(1.06)}
 .card h3{margin:0;font-size:1.12rem}
 .meta{color:var(--muted);font-size:.87rem;margin:2px 0 10px}
@@ -191,6 +194,28 @@ select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--bo
 .card-main{display:block;width:100%;background:none;border:none;color:inherit;text-align:left;cursor:pointer;padding:0;font:inherit}
 .card .comparar{width:100%;margin-top:10px}
 #progressoWrap{margin-top:10px}
+/* ===== Navegação otimizada: paginação, barra fixa, skeletons ===== */
+.toolbar{position:sticky;top:10px;z-index:20;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:rgba(10,16,48,.94);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:14px;padding:10px 12px;margin:0 0 14px;box-shadow:0 12px 28px rgba(0,0,0,.4)}
+.toolbar .contagem{font-weight:800}
+.toolbar .contagem small{color:var(--muted);font-weight:600}
+.filtros-ativos{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.filtro-chip{border:1px solid var(--yellow);background:rgba(255,209,102,.14);color:var(--yellow);border-radius:999px;padding:4px 10px;font-weight:800;font-size:.82rem;cursor:pointer}
+.filtro-chip:hover{background:rgba(255,209,102,.3)}
+.paginacao{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin:14px 0 4px}
+.paginacao button{min-width:38px;padding:8px 11px;border-radius:10px;border:1px solid var(--border);background:rgba(7,11,30,.65);color:var(--text);font-weight:800;cursor:pointer}
+.paginacao button:hover:not(:disabled){border-color:var(--cyan)}
+.paginacao button[aria-current=page]{background:var(--cyan);color:#04263b;border-color:var(--cyan)}
+.paginacao button:disabled{opacity:.4;cursor:not-allowed}
+.paginacao .reticencias{color:var(--muted);padding:0 2px}
+.paginacao label{margin:0}
+.paginacao select,.paginacao input{width:auto;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:rgba(7,11,30,.85);color:var(--text);font-weight:700}
+.paginacao input{width:74px}
+#voltarTopo{position:fixed;right:18px;bottom:18px;z-index:30;border:1px solid var(--border);background:var(--panel2);color:var(--text);border-radius:999px;padding:11px 16px;font-weight:900;cursor:pointer;box-shadow:0 12px 28px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:.2s}
+#voltarTopo.visivel{opacity:1;pointer-events:auto}
+.skeleton{border:1px solid var(--border);border-radius:var(--radius);padding:14px;background:var(--panel);min-height:292px}
+.skeleton .bloco{border-radius:12px;background:linear-gradient(100deg,rgba(255,255,255,.06) 40%,rgba(255,255,255,.16) 50%,rgba(255,255,255,.06) 60%);background-size:200% 100%;animation:brilho 1.2s infinite}
+@keyframes brilho{to{background-position:-200% 0}}
+kbd{border:1px solid var(--border);border-bottom-width:3px;border-radius:6px;padding:0 6px;background:rgba(7,11,30,.7);font-family:ui-monospace,Consolas,monospace;font-size:.85em}
 </style>
 </head>
 <body>
@@ -216,7 +241,7 @@ select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--bo
     <h2>🎛️ Segmentações</h2>
     <p class="hint">Como no Power BI: clique nos filtros e todos os visuais respondem juntos. Região/field é mapeada pelos detalhes da API (com cache no navegador) — o progresso aparece abaixo.</p>
     <div class="slicers">
-      <div><label for="busca">Buscar por nome</label><input type="search" id="busca" placeholder="Ex.: Agumon, Omegamon, Lucemon, ZeedMillenniummon…"></div>
+      <div><label for="busca">Buscar por nome <kbd>/</kbd></label><input type="search" id="busca" placeholder="Ex.: Agumon, Omegamon, Lucemon, ZeedMillenniummon…"></div>
       <div><label for="ordenar">Ordenar por</label>
         <select id="ordenar">
           <option value="id">Número (id)</option>
@@ -239,11 +264,16 @@ select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--bo
 
   <div class="layout">
     <main>
-      <section class="panel" aria-label="Grade de Digimon">
+      <section class="panel" aria-label="Grade de Digimon" id="colecao">
         <h2>🗂️ Coleção completa</h2>
-        <p class="hint">Clique num cartão para abrir a ficha na Digidex. Use “Comparar” em dois cartões para o duelo de atributos. A grade carrega em lotes para não travar.</p>
-        <div class="grid" id="grid"><p class="hint">⏳ Conectando à Digi-API…</p></div>
-        <div style="text-align:center;margin-top:16px"><button class="btn" id="mais" type="button" hidden>Carregar mais</button></div>
+        <p class="hint">Clique num cartão para abrir a ficha na Digidex. Use “Comparar” em dois cartões para o duelo de atributos. Navegação paginada — só a página atual é renderizada.</p>
+        <div class="toolbar" id="toolbar">
+          <span class="contagem" id="contagem">⏳ Carregando…</span>
+          <span class="filtros-ativos" id="filtrosAtivos" aria-label="Filtros ativos"></span>
+        </div>
+        <nav class="paginacao" id="paginacaoTopo" aria-label="Paginação da coleção"></nav>
+        <div class="grid" id="grid"></div>
+        <nav class="paginacao" id="paginacaoBase" aria-label="Paginação da coleção (rodapé)"></nav>
       </section>
 
       <section class="panel" aria-label="Gráfico de poder médio por nível">
@@ -267,6 +297,7 @@ select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--bo
     HP/ATK/DEF/SPD são valores ilustrativos determinísticos (semente: id + nível), pois a API não fornece stats de batalha.
   </footer>
 </div>
+<button id="voltarTopo" type="button" aria-label="Voltar ao topo da coleção">↑ Topo</button>
 
 <script>
 "use strict";
@@ -283,10 +314,10 @@ const NIVEIS_FILTRO = ["Bebê I","Bebê II","Infantil","Adulto","Armadura","Híb
 const ATRIBUTOS_FILTRO = ["Vacina","Dados","Vírus","Livre","Variável","Desconhecido"];
 const REGIOES = ["Nature Spirits","Nightmare Soldiers","Dragon's Roar","Metal Empire","Deep Savers","Wind Guardians","Jungle Troopers","Virus Busters","Dark Area","Unknown"];
 const CATEGORIAS = ["Herói","Vilão","Cavaleiro Real","Lorde Demônio","Olimpo XII","Quatro Sagrados","Lenda/Mito"];
-const LOTE = 60;
+const LOTE = 48;
 // Coleção curada (100): categoria/nível/stats de destaque por arquivo de imagem da Digi-API.
 const CURADOS = {"Agumon": {"n": "Agumon", "nivel": "Infantil", "atributo": "Vacina", "tipo": "Réptil", "cat": "Herói", "stats": [52, 55, 48, 50]}, "Greymon": {"n": "Greymon", "nivel": "Adulto", "atributo": "Vacina", "tipo": "Dinossauro", "cat": "Herói", "stats": [70, 74, 66, 55]}, "Metal_Greymon": {"n": "MetalGreymon", "nivel": "Perfeito", "atributo": "Vacina", "tipo": "Ciborgue", "cat": "Herói", "stats": [84, 88, 80, 62]}, "War_Greymon": {"n": "WarGreymon", "nivel": "Mega", "atributo": "Vacina", "tipo": "Guerreiro Dragão", "cat": "Herói", "stats": [95, 98, 92, 88]}, "Gabumon": {"n": "Gabumon", "nivel": "Infantil", "atributo": "Dados", "tipo": "Réptil", "cat": "Herói", "stats": [50, 52, 50, 56]}, "Garurumon": {"n": "Garurumon", "nivel": "Adulto", "atributo": "Vacina", "tipo": "Fera", "cat": "Herói", "stats": [68, 72, 62, 78]}, "Were_Garurumon": {"n": "WereGarurumon", "nivel": "Perfeito", "atributo": "Vacina", "tipo": "Fera Humanoide", "cat": "Herói", "stats": [80, 85, 74, 86]}, "Metal_Garurumon": {"n": "MetalGarurumon", "nivel": "Mega", "atributo": "Dados", "tipo": "Ciborgue", "cat": "Herói", "stats": [92, 94, 90, 97]}, "Patamon": {"n": "Patamon", "nivel": "Infantil", "atributo": "Dados", "tipo": "Mamífero", "cat": "Herói", "stats": [46, 44, 42, 58]}, "Angemon": {"n": "Angemon", "nivel": "Adulto", "atributo": "Vacina", "tipo": "Anjo", "cat": "Herói", "stats": [64, 70, 62, 72]}, "Holy_Angemon": {"n": "MagnaAngemon", "nivel": "Perfeito", "atributo": "Vacina", "tipo": "Arcanjo", "cat": "Herói", "stats": [80, 86, 80, 82]}, "Seraphimon": {"n": "Seraphimon", "nivel": "Mega", "atributo": "Vacina", "tipo": "Serafim", "cat": "Herói", "stats": [94, 96, 94, 84]}, "Tailmon": {"n": "Gatomon", "nivel": "Adulto", "atributo": "Livre", "tipo": "Fera Sagrada", "cat": "Herói", "stats": [60, 66, 56, 84]}, "Angewomon": {"n": "Angewomon", "nivel": "Perfeito", "atributo": "Vacina", "tipo": "Arcanjo", "cat": "Herói", "stats": [78, 84, 76, 88]}, "Holydramon": {"n": "Magnadramon", "nivel": "Mega", "atributo": "Vacina", "tipo": "Dragão Sagrado", "cat": "Herói", "stats": [93, 95, 90, 90]}, "Tentomon": {"n": "Tentomon", "nivel": "Infantil", "atributo": "Vacina", "tipo": "Inseto", "cat": "Herói", "stats": [48, 50, 54, 52]}, "Kabuterimon": {"n": "Kabuterimon", "nivel": "Adulto", "atributo": "Vacina", "tipo": "Inseto", "cat": "Herói", "stats": [72, 74, 76, 64]}, "Atlur_Kabuterimon_(Red)": {"n": "MegaKabuterimon", "nivel": "Perfeito", "atributo": "Vacina", "tipo": "Inseto", "cat": "Herói", "stats": [88, 90, 92, 70]}, "Palmon": {"n": "Palmon", "nivel": "Infantil", "atributo": "Dados", "tipo": "Planta", "cat": "Herói", "stats": [50, 46, 48, 54]}, "Togemon": {"n": "Togemon", "nivel": "Adulto", "atributo": "Dados", "tipo": "Planta", "cat": "Herói", "stats": [74, 70, 72, 44]}, "Lilimon": {"n": "Lillymon", "nivel": "Perfeito", "atributo": "Dados", "tipo": "Fada", "cat": "Herói", "stats": [76, 82, 70, 92]}, "Gomamon": {"n": "Gomamon", "nivel": "Infantil", "atributo": "Vacina", "tipo": "Fera Marinha", "cat": "Herói", "stats": [54, 50, 52, 56]}, "Ikkakumon": {"n": "Ikkakumon", "nivel": "Adulto", "atributo": "Vacina", "tipo": "Fera Marinha", "cat": "Herói", "stats": [76, 72, 74, 50]}, "Zudomon": {"n": "Zudomon", "nivel": "Perfeito", "atributo": "Vacina", "tipo": "Fera Marinha", "cat": "Herói", "stats": [90, 88, 90, 58]}, "Piyomon": {"n": "Biyomon", "nivel": "Infantil", "atributo": "Vacina", "tipo": "Ave", "cat": "Herói", "stats": [46, 50, 44, 66]}, "Birdramon": {"n": "Birdramon", "nivel": "Adulto", "atributo": "Vacina", "tipo": "Ave Gigante", "cat": "Herói", "stats": [66, 72, 58, 84]}, "Garudamon": {"n": "Garudamon", "nivel": "Perfeito", "atributo": "Vacina", "tipo": "Homem-Pássaro", "cat": "Herói", "stats": [82, 88, 78, 90]}, "V-mon": {"n": "Veemon", "nivel": "Infantil", "atributo": "Livre", "tipo": "Dragãozinho", "cat": "Herói", "stats": [51, 54, 47, 56]}, "XV-mon": {"n": "ExVeemon", "nivel": "Adulto", "atributo": "Livre", "tipo": "Dragão Mítico", "cat": "Herói", "stats": [65, 64, 65, 77]}, "Paildramon": {"n": "Paildramon", "nivel": "Perfeito", "atributo": "Dados", "tipo": "Dragão", "cat": "Herói", "stats": [91, 79, 82, 85]}, "Imperialdramon(Dragon_Mode)": {"n": "Imperialdramon (Modo Dragão)", "nivel": "Mega", "atributo": "Livre", "tipo": "Dragão Antigo", "cat": "Herói", "stats": [93, 94, 99, 114]}, "Imperialdramon(Fighter_Mode)": {"n": "Imperialdramon (Modo Lutador)", "nivel": "Ultra", "atributo": "Livre", "tipo": "Guerreiro Dragão", "cat": "Herói", "stats": [127, 125, 119, 126]}, "Imperialdramon(Paladin_Mode)": {"n": "Imperialdramon (Modo Paladino)", "nivel": "Divino", "atributo": "Vacina", "tipo": "Cavaleiro Sagrado", "cat": "Herói", "stats": [138, 144, 140, 130]}, "Guilmon": {"n": "Guilmon", "nivel": "Infantil", "atributo": "Vírus", "tipo": "Réptil", "cat": "Herói", "stats": [59, 49, 49, 59]}, "Growmon": {"n": "Growlmon", "nivel": "Adulto", "atributo": "Vírus", "tipo": "Dinossauro Demoníaco", "cat": "Herói", "stats": [72, 64, 69, 71]}, "Megalo_Growmon": {"n": "WarGrowlmon", "nivel": "Perfeito", "atributo": "Vírus", "tipo": "Ciborgue", "cat": "Herói", "stats": [90, 90, 96, 84]}, "Dukemon": {"n": "Gallantmon (Dukemon)", "nivel": "Mega", "atributo": "Vírus", "tipo": "Cavaleiro Sagrado", "cat": "Cavaleiro Real", "stats": [92, 104, 94, 101]}, "Dukemon(Crimson_Mode)": {"n": "Gallantmon Crimson Mode", "nivel": "Ultra", "atributo": "Vacina", "tipo": "Cavaleiro Sagrado", "cat": "Cavaleiro Real", "stats": [112, 119, 111, 113]}, "Terriermon": {"n": "Terriermon", "nivel": "Infantil", "atributo": "Dados", "tipo": "Fera", "cat": "Herói", "stats": [59, 54, 57, 46]}, "Galgomon": {"n": "Gargomon", "nivel": "Adulto", "atributo": "Vacina", "tipo": "Fera", "cat": "Herói", "stats": [70, 80, 66, 74]}, "Rapidmon_Perfect": {"n": "Rapidmon", "nivel": "Perfeito", "atributo": "Vacina", "tipo": "Ciborgue", "cat": "Herói", "stats": [81, 82, 96, 92]}, "Saint_Galgomon": {"n": "MegaGargomon", "nivel": "Mega", "atributo": "Dados", "tipo": "Máquina", "cat": "Herói", "stats": [95, 100, 114, 92]}, "Renamon": {"n": "Renamon", "nivel": "Infantil", "atributo": "Dados", "tipo": "Fera Humanoide", "cat": "Herói", "stats": [56, 60, 56, 53]}, "Kyubimon": {"n": "Kyubimon", "nivel": "Adulto", "atributo": "Dados", "tipo": "Fera Mítica", "cat": "Herói", "stats": [80, 64, 73, 71]}, "Taomon": {"n": "Taomon", "nivel": "Perfeito", "atributo": "Dados", "tipo": "Homem-Besta", "cat": "Herói", "stats": [81, 86, 88, 93]}, "Sakuyamon": {"n": "Sakuyamon", "nivel": "Mega", "atributo": "Dados", "tipo": "Deusa Xamã", "cat": "Herói", "stats": [98, 108, 92, 112]}, "Agnimon": {"n": "Agunimon", "nivel": "Adulto", "atributo": "Livre", "tipo": "Guerreiro Híbrido", "cat": "Herói", "stats": [63, 78, 74, 76]}, "Aldamon": {"n": "Aldamon", "nivel": "Perfeito", "atributo": "Livre", "tipo": "Guerreiro Híbrido", "cat": "Herói", "stats": [92, 93, 88, 90]}, "Kaiser_Greymon": {"n": "KaiserGreymon", "nivel": "Mega", "atributo": "Livre", "tipo": "Guerreiro Dragão", "cat": "Herói", "stats": [97, 110, 102, 93]}, "Wolfmon": {"n": "Lobomon", "nivel": "Adulto", "atributo": "Livre", "tipo": "Guerreiro Híbrido", "cat": "Herói", "stats": [70, 69, 74, 66]}, "Beowolfmon": {"n": "BeoWolfmon", "nivel": "Perfeito", "atributo": "Livre", "tipo": "Guerreiro Híbrido", "cat": "Herói", "stats": [95, 86, 93, 90]}, "Magna_Garurumon": {"n": "MagnaGarurumon", "nivel": "Mega", "atributo": "Livre", "tipo": "Guerreiro Máquina", "cat": "Herói", "stats": [97, 109, 100, 105]}, "Susanoomon": {"n": "Susanoomon", "nivel": "Divino", "atributo": "Vacina", "tipo": "Deus Guerreiro", "cat": "Lenda/Mito", "stats": [140, 146, 138, 132]}, "Shoutmon": {"n": "Shoutmon", "nivel": "Infantil", "atributo": "Livre", "tipo": "Dragãozinho", "cat": "Herói", "stats": [54, 57, 48, 53]}, "Shoutmon_X5": {"n": "Shoutmon X5", "nivel": "Mega", "atributo": "Livre", "tipo": "Composto", "cat": "Herói", "stats": [107, 96, 94, 98]}, "Shoutmon_X7": {"n": "Shoutmon X7", "nivel": "Ultra", "atributo": "Livre", "tipo": "Composto", "cat": "Herói", "stats": [129, 130, 127, 127]}, "Shoutmon_X7(Superior_Mode)": {"n": "Shoutmon X7 Superior Mode", "nivel": "Divino", "atributo": "Livre", "tipo": "Rei Composto", "cat": "Herói", "stats": [136, 142, 134, 136]}, "Alphamon": {"n": "Alphamon", "nivel": "Mega", "atributo": "Vacina", "tipo": "Cavaleiro Sagrado", "cat": "Cavaleiro Real", "stats": [102, 108, 112, 101]}, "Alphamon(Ouryuken)": {"n": "Alphamon Ouryuken", "nivel": "Ultra", "atributo": "Vacina", "tipo": "Cavaleiro Sagrado", "cat": "Cavaleiro Real", "stats": [114, 115, 123, 125]}, "Omegamon": {"n": "Omnimon (Omegamon)", "nivel": "Mega", "atributo": "Vacina", "tipo": "Cavaleiro Sagrado", "cat": "Cavaleiro Real", "stats": [102, 101, 111, 102]}, "Omegamon(Merciful_Mode)": {"n": "Omnimon Merciful Mode", "nivel": "Ultra", "atributo": "Vacina", "tipo": "Cavaleiro Sagrado", "cat": "Cavaleiro Real", "stats": [125, 115, 128, 129]}, "JESmon": {"n": "Jesmon", "nivel": "Mega", "atributo": "Dados", "tipo": "Cavaleiro Sagrado", "cat": "Cavaleiro Real", "stats": [106, 108, 96, 99]}, "JESmon_GX": {"n": "Jesmon GX", "nivel": "Ultra", "atributo": "Dados", "tipo": "Cavaleiro Sagrado", "cat": "Cavaleiro Real", "stats": [113, 123, 110, 129]}, "Ulforce_V-dramon": {"n": "UlforceVeedramon", "nivel": "Mega", "atributo": "Vacina", "tipo": "Cavaleiro Sagrado", "cat": "Cavaleiro Real", "stats": [92, 94, 101, 110]}, "Ulforce_V-dramon_Future_Mode": {"n": "UlforceVeedramon Future Mode", "nivel": "Ultra", "atributo": "Vacina", "tipo": "Cavaleiro Sagrado", "cat": "Cavaleiro Real", "stats": [131, 132, 127, 131]}, "Examon": {"n": "Examon", "nivel": "Mega", "atributo": "Dados", "tipo": "Dragão Imperador", "cat": "Cavaleiro Real", "stats": [108, 92, 103, 104]}, "Magnamon": {"n": "Magnamon", "nivel": "Mega", "atributo": "Vacina", "tipo": "Cavaleiro Sagrado", "cat": "Cavaleiro Real", "stats": [105, 101, 113, 111]}, "Lucemon": {"n": "Lucemon", "nivel": "Infantil", "atributo": "Vacina", "tipo": "Anjo", "cat": "Lorde Demônio", "stats": [116, 110, 112, 116]}, "Lucemon(Falldown_Mode)": {"n": "Lucemon Falldown Mode", "nivel": "Ultra", "atributo": "Vírus", "tipo": "Anjo Caído", "cat": "Lorde Demônio", "stats": [110, 114, 131, 126]}, "Lucemon(Satan_Mode)": {"n": "Lucemon Satan Mode", "nivel": "Divino", "atributo": "Vírus", "tipo": "Deus Demoníaco", "cat": "Lorde Demônio", "stats": [148, 150, 146, 138]}, "Belphemon(Sleep_Mode)": {"n": "Belphemon Sleep Mode", "nivel": "Mega", "atributo": "Vírus", "tipo": "Lorde Demônio", "cat": "Lorde Demônio", "stats": [95, 96, 99, 108]}, "Belphemon(Rage_Mode)": {"n": "Belphemon Rage Mode", "nivel": "Ultra", "atributo": "Vírus", "tipo": "Lorde Demônio", "cat": "Lorde Demônio", "stats": [119, 112, 130, 119]}, "Beelzebumon": {"n": "Beelzemon", "nivel": "Mega", "atributo": "Vírus", "tipo": "Lorde Demônio", "cat": "Lorde Demônio", "stats": [102, 113, 114, 112]}, "Beelzebumon(Blast_Mode)": {"n": "Beelzemon Blast Mode", "nivel": "Ultra", "atributo": "Vírus", "tipo": "Lorde Demônio", "cat": "Lorde Demônio", "stats": [125, 131, 132, 111]}, "Leviamon": {"n": "Leviamon", "nivel": "Mega", "atributo": "Vírus", "tipo": "Fera Demoníaca", "cat": "Lorde Demônio", "stats": [105, 107, 113, 114]}, "Demon": {"n": "Demon (Creepymon)", "nivel": "Mega", "atributo": "Vírus", "tipo": "Lorde Demônio", "cat": "Lorde Demônio", "stats": [112, 108, 98, 97]}, "Barbamon": {"n": "Barbamon", "nivel": "Mega", "atributo": "Vírus", "tipo": "Lorde Demônio", "cat": "Lorde Demônio", "stats": [92, 102, 101, 108]}, "Lilithmon": {"n": "Lilithmon", "nivel": "Mega", "atributo": "Vírus", "tipo": "Deusa Demoníaca", "cat": "Lorde Demônio", "stats": [103, 105, 108, 106]}, "Millenniumon": {"n": "Millenniummon", "nivel": "Mega", "atributo": "Vírus", "tipo": "Composto", "cat": "Vilão", "stats": [111, 98, 104, 110]}, "Zeed_Millenniumon": {"n": "ZeedMillenniummon", "nivel": "Divino", "atributo": "Vírus", "tipo": "Deus do Caos", "cat": "Vilão", "stats": [148, 150, 146, 138]}, "Diablomon": {"n": "Diaboromon", "nivel": "Mega", "atributo": "Vírus", "tipo": "Desconhecido", "cat": "Vilão", "stats": [96, 96, 106, 103]}, "Armagemon": {"n": "Armageddemon", "nivel": "Ultra", "atributo": "Livre", "tipo": "Desconhecido", "cat": "Vilão", "stats": [114, 124, 132, 122]}, "Vamdemon": {"n": "Myotismon", "nivel": "Perfeito", "atributo": "Vírus", "tipo": "Morto-Vivo", "cat": "Vilão", "stats": [93, 92, 93, 80]}, "Belial_Vamdemon": {"n": "MaloMyotismon", "nivel": "Mega", "atributo": "Vírus", "tipo": "Morto-Vivo", "cat": "Vilão", "stats": [107, 102, 99, 113]}, "Apocalymon": {"n": "Apocalymon", "nivel": "Mega", "atributo": "Livre", "tipo": "Desconhecido", "cat": "Vilão", "stats": [107, 109, 96, 99]}, "Piemon": {"n": "Piedmon", "nivel": "Mega", "atributo": "Vírus", "tipo": "Homem-Demônio", "cat": "Vilão", "stats": [99, 113, 112, 100]}, "Mugendramon": {"n": "Machinedramon", "nivel": "Mega", "atributo": "Vírus", "tipo": "Máquina", "cat": "Vilão", "stats": [93, 108, 114, 92]}, "Metal_Seadramon": {"n": "MetalSeadramon", "nivel": "Mega", "atributo": "Vírus", "tipo": "Ciborgue", "cat": "Vilão", "stats": [103, 112, 113, 100]}, "Pinochimon": {"n": "Puppetmon", "nivel": "Mega", "atributo": "Vírus", "tipo": "Marionete", "cat": "Vilão", "stats": [94, 92, 106, 100]}, "Devimon": {"n": "Devimon", "nivel": "Adulto", "atributo": "Vírus", "tipo": "Anjo Caído", "cat": "Vilão", "stats": [67, 65, 78, 72]}, "Black_War_Greymon": {"n": "BlackWarGreymon", "nivel": "Mega", "atributo": "Vírus", "tipo": "Guerreiro Dragão", "cat": "Vilão", "stats": [93, 104, 97, 110]}, "Ordinemon": {"n": "Ordinemon", "nivel": "Ultra", "atributo": "Vírus", "tipo": "Desconhecido", "cat": "Vilão", "stats": [114, 128, 132, 121]}, "Jupitermon": {"n": "Jupitermon", "nivel": "Mega", "atributo": "Vacina", "tipo": "Deus", "cat": "Olimpo XII", "stats": [106, 96, 110, 107]}, "Apollomon": {"n": "Apollomon", "nivel": "Mega", "atributo": "Vacina", "tipo": "Deus", "cat": "Olimpo XII", "stats": [109, 101, 108, 114]}, "Dianamon": {"n": "Dianamon", "nivel": "Mega", "atributo": "Dados", "tipo": "Deusa", "cat": "Olimpo XII", "stats": [95, 95, 104, 113]}, "Qinglongmon": {"n": "Azulongmon (Qinglongmon)", "nivel": "Mega", "atributo": "Dados", "tipo": "Dragão Sagrado", "cat": "Quatro Sagrados", "stats": [104, 104, 112, 107]}, "Zhuqiaomon": {"n": "Zhuqiaomon", "nivel": "Mega", "atributo": "Vacina", "tipo": "Ave Sagrada", "cat": "Quatro Sagrados", "stats": [100, 108, 106, 98]}, "Baihumon": {"n": "Baihumon", "nivel": "Mega", "atributo": "Dados", "tipo": "Fera Sagrada", "cat": "Quatro Sagrados", "stats": [96, 95, 106, 94]}, "Xuanwumon": {"n": "Ebonwumon (Xuanwumon)", "nivel": "Mega", "atributo": "Vacina", "tipo": "Fera Sagrada", "cat": "Quatro Sagrados", "stats": [92, 97, 99, 113]}, "Huanglongmon": {"n": "Fanglongmon (Huanglongmon)", "nivel": "Divino", "atributo": "Livre", "tipo": "Deus Dragão", "cat": "Lenda/Mito", "stats": [150, 142, 150, 120]}};
-const estado = { todos: [], porId: new Map(), totalApi: 0, busca: "", atributo: "", nivel: "", regiao: "", categoria: "", ordenar: "id", visiveis: LOTE, selecionado: null, comparar: [], evoluindo: false, detalhes: new Map(), fieldsCache: {}, tokenRegiao: 0 };
+const estado = { todos: [], porId: new Map(), totalApi: 0, busca: "", atributo: "", nivel: "", regiao: "", categoria: "", ordenar: "id", pagina: 1, porPagina: LOTE, cacheLista: null, cacheChave: "", versaoFields: 0, vsChave: "", selecionado: null, comparar: [], evoluindo: false, detalhes: new Map(), fieldsCache: {}, tokenRegiao: 0 };
 try { estado.fieldsCache = JSON.parse(localStorage.getItem("digidex-fields-v1") || "{}"); } catch (e) { estado.fieldsCache = {}; }
 function statsDeterministicos(id, nivelPt) {
   let s = (id * 2654435761 ^ Math.round((RANK[nivelPt] || 0) * 40503)) >>> 0;
@@ -327,19 +358,19 @@ async function carregarTudo() {
     if (curado) { nivel = curado.nivel; atributo = curado.atributo; }
     const d = { id: x.id, nome: curado ? curado.n : x.name, nomeApi: x.name, img: x.image, nivel, niveis, atributo, atributos,
       categoria: curado ? curado.cat : "", tipo: curado ? curado.tipo : "",
-      stats: curado ? curado.stats : statsDeterministicos(x.id, nivel), fields: estado.fieldsCache[x.id] || null };
+      stats: curado ? curado.stats : statsDeterministicos(x.id, nivel), fields: estado.fieldsCache[x.id] || null, buscaNome: norm(curado ? curado.n : x.name), buscaApi: norm(x.name) };
     estado.porId.set(d.id, d); return d;
   });
   $("kpiTotalSub").textContent = `de ${estado.totalApi.toLocaleString("pt-BR")} na Digi-API`;
   $("status").textContent = `${estado.totalApi.toLocaleString("pt-BR")} Digimon carregados da Digi-API. Região/field é mapeada sob demanda, com cache.`;
-  aplicar();
+  aplicar(true);
   const primeiro = estado.porId.get(1) || estado.todos[0];
   if (primeiro) selecionar(primeiro.id);
 }
-function filtrados(excluirRegiao) {
+function filtradosSemCache(excluirRegiao) {
   const q = norm(estado.busca.trim());
   const lista = estado.todos.filter(d =>
-    (!q || norm(d.nome).includes(q) || norm(d.nomeApi).includes(q) || String(d.id) === q) &&
+    (!q || (d.buscaNome || norm(d.nome)).includes(q) || (d.buscaApi || norm(d.nomeApi)).includes(q) || String(d.id) === q) &&
     (!estado.atributo || d.atributos.includes(estado.atributo) || d.atributo === estado.atributo) &&
     (!estado.nivel || d.nivel === estado.nivel || d.niveis.includes(estado.nivel)) &&
     (!estado.categoria || d.categoria === estado.categoria) &&
@@ -353,10 +384,51 @@ function filtrados(excluirRegiao) {
     : a.id - b.id);
   return lista;
 }
-function aplicar() { estado.visiveis = LOTE; renderTudo(); if (estado.regiao) mapearRegiao(); }
+function filtrados(excluirRegiao) {
+  const chave = [excluirRegiao?1:0, estado.busca, estado.atributo, estado.nivel, estado.regiao, estado.categoria, estado.ordenar, estado.versaoFields, estado.todos.length].join("|");
+  if (estado.cacheLista && estado.cacheChave === chave) return estado.cacheLista;
+  const lista = filtradosSemCache(excluirRegiao);
+  estado.cacheLista = lista; estado.cacheChave = chave;
+  return lista;
+}
+function aplicar(manterPagina) {
+  if (!manterPagina) estado.pagina = 1;
+  sincronizarHash();
+  renderTudo();
+  if (estado.regiao) mapearRegiao();
+}
+function sincronizarHash() {
+  const q = new URLSearchParams();
+  if (estado.busca) q.set("q", estado.busca);
+  if (estado.atributo) q.set("atributo", estado.atributo);
+  if (estado.nivel) q.set("nivel", estado.nivel);
+  if (estado.regiao) q.set("regiao", estado.regiao);
+  if (estado.categoria) q.set("categoria", estado.categoria);
+  if (estado.ordenar !== "id") q.set("ord", estado.ordenar);
+  if (estado.pagina > 1) q.set("pagina", String(estado.pagina));
+  if (estado.porPagina !== LOTE) q.set("pp", String(estado.porPagina));
+  const novo = q.toString() ? "#" + q.toString() : location.pathname + location.search;
+  history.replaceState(null, "", novo);
+}
+function restaurarHash() {
+  const q = new URLSearchParams(location.hash.replace(/^#/, ""));
+  estado.busca = q.get("q") || "";
+  estado.atributo = ATRIBUTOS_FILTRO.includes(q.get("atributo")) ? q.get("atributo") : "";
+  estado.nivel = NIVEIS_FILTRO.includes(q.get("nivel")) ? q.get("nivel") : "";
+  estado.regiao = REGIOES.includes(q.get("regiao")) ? q.get("regiao") : "";
+  estado.categoria = CATEGORIAS.includes(q.get("categoria")) ? q.get("categoria") : "";
+  estado.ordenar = ["id","atk","hp","poder","nome","nivel"].includes(q.get("ord")) ? q.get("ord") : "id";
+  estado.pagina = Math.max(1, parseInt(q.get("pagina"), 10) || 1);
+  estado.porPagina = [24,48,96].includes(parseInt(q.get("pp"),10)) ? parseInt(q.get("pp"),10) : LOTE;
+  $("busca").value = estado.busca; $("ordenar").value = estado.ordenar;
+  const mapa = { chipsAtributo: estado.atributo, chipsNivel: estado.nivel, chipsRegiao: estado.regiao, chipsCategoria: estado.categoria };
+  Object.entries(mapa).forEach(([id, valor]) => $(id).querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.valor === valor))));
+}
 function renderTudo() {
   const lista = filtrados(false);
-  renderKpis(lista); renderGrid(lista); renderChart(lista); renderVs();
+  const totalPaginas = Math.max(1, Math.ceil(lista.length / estado.porPagina));
+  if (estado.pagina > totalPaginas) estado.pagina = totalPaginas;
+  renderKpis(lista); renderGrid(lista); renderChart(lista); renderVs(); renderToolbar(lista, totalPaginas); renderPaginacao(lista.length, totalPaginas);
   if (estado.regiao) {
     const base = filtrados(true), mapeados = base.filter(d => d.fields).length;
     $("status").textContent = mapeados < base.length
@@ -382,12 +454,14 @@ async function mapearRegiao() {
       if (feitos % 25 === 0 || feitos === pendentes.length) {
         try { localStorage.setItem("digidex-fields-v1", JSON.stringify(estado.fieldsCache)); } catch (e) {}
         $("progressoBarra").style.width = Math.round(100 * (base.length - pendentes.length + feitos) / Math.max(1, base.length)) + "%";
-        if (token === estado.tokenRegiao) renderTudo();
+        estado.versaoFields++;
+        const agora = performance.now();
+        if (token === estado.tokenRegiao && (agora - (mapearRegiao.ultimoRender || 0) > 1500)) { mapearRegiao.ultimoRender = agora; renderTudo(); }
       }
     }
   }
   await Promise.all(Array.from({ length: 8 }, trabalhador));
-  if (token === estado.tokenRegiao) { $("progressoWrap").hidden = true; renderTudo(); }
+  if (token === estado.tokenRegiao) { estado.versaoFields++; $("progressoWrap").hidden = true; renderTudo(); }
 }
 async function obterDetalhe(id) {
   if (estado.detalhes.has(id)) return estado.detalhes.get(id);
@@ -410,11 +484,12 @@ function renderKpis(lista) {
   $("kpiTopSub").textContent = top ? `poder ${poder(top)} · ${top.nivel} · ATK ${top.stats[1]} · HP ${top.stats[0]}` : "maior poder total ilustrativo";
 }
 function renderGrid(lista) {
-  const lote = lista.slice(0, estado.visiveis);
+  const inicio = (estado.pagina - 1) * estado.porPagina;
+  const lote = lista.slice(inicio, inicio + estado.porPagina);
   $("grid").innerHTML = lote.length ? lote.map(d => `
-    <article class="card" style="--cor:${CORES[d.atributo]}">
+    <article class="card${estado.selecionado && estado.selecionado.id === d.id ? " selecionado" : ""}" data-card="${d.id}" style="--cor:${CORES[d.atributo]}">
       <button type="button" class="card-main" data-id="${d.id}" aria-label="Abrir ficha de ${esc(d.nome)}">
-        <span class="art"><img loading="lazy" src="${esc(d.img)}" alt="Arte de ${esc(d.nome)}"></span>
+        <span class="art"><img loading="lazy" decoding="async" fetchpriority="low" width="140" height="108" src="${esc(d.img)}" alt="Arte de ${esc(d.nome)}"></span>
         <h3>${esc(d.nome)}</h3>
         <p class="meta"><span class="pill" style="--cor:${CORES[d.atributo]}">${d.atributo}</span> ${d.nivel}${d.categoria ? " · " + esc(d.categoria) : ""}</p>
         <p class="power">❤️ HP ${d.stats[0]} · ⚔️ ATK ${d.stats[1]} · 💪 ${poder(d)}</p>
@@ -424,9 +499,67 @@ function renderGrid(lista) {
     : `<p class="vazio">Nenhum Digimon neste filtro${estado.regiao ? " (se o mapeamento da região ainda estiver rodando, aguarde o progresso acima)" : ""}.</p>`;
   $("grid").querySelectorAll(".card-main").forEach(b => b.addEventListener("click", () => selecionar(+b.dataset.id)));
   $("grid").querySelectorAll(".comparar").forEach(b => b.addEventListener("click", () => alternarComparar(+b.dataset.id)));
-  const mais = $("mais");
-  mais.hidden = lista.length <= estado.visiveis;
-  mais.textContent = `Carregar mais (${Math.min(estado.visiveis, lista.length).toLocaleString("pt-BR")} de ${lista.length.toLocaleString("pt-BR")})`;
+}
+/* Barra fixa: contagem + chips de filtros ativos removíveis */
+function renderToolbar(lista, totalPaginas) {
+  const inicio = lista.length ? (estado.pagina - 1) * estado.porPagina + 1 : 0;
+  const fim = Math.min(lista.length, estado.pagina * estado.porPagina);
+  $("contagem").innerHTML = lista.length
+    ? `Mostrando ${inicio.toLocaleString("pt-BR")}–${fim.toLocaleString("pt-BR")} de ${lista.length.toLocaleString("pt-BR")} <small>· página ${estado.pagina} de ${totalPaginas}</small>`
+    : `Nenhum resultado <small>· ajuste os filtros</small>`;
+  const ativos = [];
+  if (estado.busca) ativos.push(["busca", "🔎 " + estado.busca]);
+  if (estado.atributo) ativos.push(["atributo", estado.atributo]);
+  if (estado.nivel) ativos.push(["nivel", estado.nivel]);
+  if (estado.regiao) ativos.push(["regiao", "🌍 " + estado.regiao]);
+  if (estado.categoria) ativos.push(["categoria", estado.categoria]);
+  if (estado.ordenar !== "id") ativos.push(["ordenar", "Ordenar: " + $("ordenar").selectedOptions[0].textContent]);
+  $("filtrosAtivos").innerHTML = ativos.map(([chave, rotulo]) =>
+    `<button type="button" class="filtro-chip" data-remover="${chave}" title="Remover filtro">${esc(rotulo)} ✕</button>`).join("");
+  $("filtrosAtivos").querySelectorAll("[data-remover]").forEach(b => b.addEventListener("click", () => removerFiltro(b.dataset.remover)));
+}
+function removerFiltro(chave) {
+  if (chave === "busca") { estado.busca = ""; $("busca").value = ""; }
+  else if (chave === "ordenar") { estado.ordenar = "id"; $("ordenar").value = "id"; }
+  else {
+    estado[chave] = "";
+    const id = { atributo:"chipsAtributo", nivel:"chipsNivel", regiao:"chipsRegiao", categoria:"chipsCategoria" }[chave];
+    if (id) $(id).querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.valor === "")));
+    if (chave === "regiao") { estado.tokenRegiao++; $("progressoWrap").hidden = true; }
+  }
+  aplicar();
+}
+/* Paginação real: anterior/próxima, números com janela, ir para página, por página */
+function irParaPagina(p, rolar) {
+  estado.pagina = Math.max(1, p);
+  sincronizarHash();
+  renderTudo();
+  if (rolar !== false) $("colecao").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function renderPaginacao(total, totalPaginas) {
+  const janela = [];
+  for (let i = 1; i <= totalPaginas; i++) {
+    if (i === 1 || i === totalPaginas || Math.abs(i - estado.pagina) <= 2) janela.push(i);
+    else if (janela[janela.length-1] !== "…") janela.push("…");
+  }
+  const html = `
+    <button type="button" data-pagina="${estado.pagina-1}" ${estado.pagina<=1?"disabled":""} aria-label="Página anterior">‹ Anterior</button>
+    ${janela.map(i => i === "…" ? `<span class="reticencias">…</span>` : `<button type="button" data-pagina="${i}" ${i===estado.pagina?'aria-current="page"':""}>${i}</button>`).join("")}
+    <button type="button" data-pagina="${estado.pagina+1}" ${estado.pagina>=totalPaginas?"disabled":""} aria-label="Próxima página">Próxima ›</button>
+    <label>Ir para <input type="number" min="1" max="${totalPaginas}" value="${estado.pagina}" data-ir aria-label="Ir para a página"></label>
+    <label>Por página <select data-pp aria-label="Itens por página">${[24,48,96].map(n=>`<option value="${n}" ${n===estado.porPagina?"selected":""}>${n}</option>`).join("")}</select></label>`;
+  ["paginacaoTopo","paginacaoBase"].forEach(id => {
+    const nav = $(id); nav.innerHTML = total ? html : "";
+    nav.querySelectorAll("[data-pagina]").forEach(b => b.addEventListener("click", () => irParaPagina(+b.dataset.pagina)));
+    const ir = nav.querySelector("[data-ir]");
+    if (ir) ir.addEventListener("change", () => irParaPagina(Math.min(totalPaginas, Math.max(1, +ir.value || 1))));
+    const pp = nav.querySelector("[data-pp]");
+    if (pp) pp.addEventListener("change", () => { estado.porPagina = +pp.value; estado.pagina = 1; sincronizarHash(); renderTudo(); });
+  });
+}
+function mostrarSkeletons() {
+  $("grid").innerHTML = Array.from({length: 12}, () =>
+    `<div class="skeleton" aria-hidden="true"><div class="bloco" style="height:118px"></div><div class="bloco" style="height:18px;margin-top:14px;width:70%"></div><div class="bloco" style="height:14px;margin-top:10px;width:45%"></div><div class="bloco" style="height:34px;margin-top:16px"></div></div>`).join("");
 }
 function renderChart(lista) {
   const grupos = {};
@@ -446,9 +579,17 @@ function alternarComparar(id) {
   const i = estado.comparar.indexOf(id);
   if (i >= 0) estado.comparar.splice(i,1);
   else { estado.comparar.push(id); if (estado.comparar.length > 2) estado.comparar.shift(); }
-  renderTudo();
+  document.querySelectorAll(".comparar").forEach(b => {
+    const ativo = estado.comparar.includes(+b.dataset.id);
+    b.setAttribute("aria-pressed", String(ativo));
+    b.textContent = ativo ? "✓ Comparando" : "Comparar";
+  });
+  renderVs();
 }
 function renderVs() {
+  const chave = estado.comparar.join(",");
+  if (chave === estado.vsChave && $("vs").innerHTML) return;
+  estado.vsChave = chave;
   const [a,b] = estado.comparar.map(id => estado.porId.get(id)).filter(Boolean);
   if (!a || !b) { $("vs").innerHTML = `<p class="hint">Selecione dois Digimon com o botão “Comparar” nos cartões.${a ? " Primeiro: <strong>"+esc(a.nome)+"</strong>." : ""}</p>`; return; }
   const rotulos = ["HP","ATK","DEF","SPD"]; let va = 0, vb = 0;
@@ -457,7 +598,7 @@ function renderVs() {
     return `<div class="vs-row"><span class="lado"><b>${a.stats[i]}</b><span class="track"><span class="fill" style="width:${Math.round(100*a.stats[i]/150)}%;background:${CORES[a.atributo]}"></span></span></span><span style="text-align:center;font-weight:800">${r}</span><span class="lado dir"><span class="track"><span class="fill" style="width:${Math.round(100*b.stats[i]/150)}%;background:${CORES[b.atributo]}"></span></span><b>${b.stats[i]}</b></span></div>`;
   }).join("");
   const vencedor = poder(a) === poder(b) ? "Empate" : (poder(a) > poder(b) ? a.nome : b.nome);
-  $("vs").innerHTML = `<div class="vs-head"><div><img loading="lazy" src="${esc(a.img)}" alt="${esc(a.nome)}"><h3>${esc(a.nome)}</h3><p class="meta">${a.nivel} · poder ${poder(a)}</p></div><span class="vs-badge">VS</span><div><img loading="lazy" src="${esc(b.img)}" alt="${esc(b.nome)}"><h3>${esc(b.nome)}</h3><p class="meta">${b.nivel} · poder ${poder(b)}</p></div></div>${linhas}<p class="hint">Placar de atributos: ${va} × ${vb} · Vencedor por poder total ilustrativo: <strong>${esc(vencedor)}</strong></p>`;
+  $("vs").innerHTML = `<div class="vs-head"><div><img loading="lazy" decoding="async" src="${esc(a.img)}" alt="${esc(a.nome)}"><h3>${esc(a.nome)}</h3><p class="meta">${a.nivel} · poder ${poder(a)}</p></div><span class="vs-badge">VS</span><div><img loading="lazy" decoding="async" src="${esc(b.img)}" alt="${esc(b.nome)}"><h3>${esc(b.nome)}</h3><p class="meta">${b.nivel} · poder ${poder(b)}</p></div></div>${linhas}<p class="hint">Placar de atributos: ${va} × ${vb} · Vencedor por poder total ilustrativo: <strong>${esc(vencedor)}</strong></p>`;
 }
 async function selecionar(id) {
   let d = estado.porId.get(id);
@@ -473,6 +614,9 @@ async function selecionar(id) {
     } catch (e) { return; }
   }
   estado.selecionado = d;
+  document.querySelectorAll(".card.selecionado").forEach(c => c.classList.remove("selecionado"));
+  const cardAtual = document.querySelector(`[data-card="${d.id}"]`);
+  if (cardAtual) cardAtual.classList.add("selecionado");
   renderFicha(d, null);
   try { const det = await obterDetalhe(id); if (estado.selecionado === d) renderFicha(d, det); }
   catch (e) { if (estado.selecionado === d) renderFicha(d, { erro: true }); }
@@ -480,7 +624,7 @@ async function selecionar(id) {
 function botoesEvo(lista, atualId) {
   if (!lista || !lista.length) return `<p class="hint">Nenhuma registrada na API.</p>`;
   return `<div class="linha-evo">` + lista.slice(0, 24).map(e =>
-    `<button type="button" class="evo ${e.id===atualId?"atual":""}" data-id="${e.id}" title="${esc(e.condition || e.digimon)}"><img loading="lazy" src="${esc(e.image)}" alt="${esc(e.digimon)}">${esc(e.digimon)}</button>`).join("") + `</div>` +
+    `<button type="button" class="evo ${e.id===atualId?"atual":""}" data-id="${e.id}" title="${esc(e.condition || e.digimon)}"><img loading="lazy" decoding="async" src="${esc(e.image)}" alt="${esc(e.digimon)}">${esc(e.digimon)}</button>`).join("") + `</div>` +
     (lista.length > 24 ? `<p class="hint">…e mais ${lista.length-24} na API.</p>` : "");
 }
 function renderFicha(d, det) {
@@ -563,17 +707,26 @@ montarChips("chipsNivel", NIVEIS_FILTRO, "nivel");
 montarChips("chipsRegiao", REGIOES, "regiao");
 montarChips("chipsCategoria", CATEGORIAS, "categoria");
 let buscaTimer;
-$("busca").addEventListener("input", e => { clearTimeout(buscaTimer); buscaTimer = setTimeout(() => { estado.busca = e.target.value; aplicar(); }, 220); });
+$("busca").addEventListener("input", e => { clearTimeout(buscaTimer); buscaTimer = setTimeout(() => { estado.busca = e.target.value; aplicar(); }, 120); });
 $("ordenar").addEventListener("change", e => { estado.ordenar = e.target.value; aplicar(); });
-$("mais").addEventListener("click", () => { estado.visiveis += LOTE; renderTudo(); });
 $("limpar").addEventListener("click", () => {
   estado.busca = estado.atributo = estado.nivel = estado.regiao = estado.categoria = "";
-  estado.ordenar = "id"; estado.tokenRegiao++;
+  estado.ordenar = "id"; estado.pagina = 1; estado.tokenRegiao++;
   $("busca").value = ""; $("ordenar").value = "id"; $("progressoWrap").hidden = true;
   document.querySelectorAll(".chips .chip").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.valor === "")));
   $("status").textContent = `${estado.totalApi.toLocaleString("pt-BR")} Digimon carregados da Digi-API.`;
   aplicar();
 });
+document.addEventListener("keydown", e => {
+  const alvo = e.target;
+  const digitando = alvo && (alvo.tagName === "INPUT" || alvo.tagName === "SELECT" || alvo.tagName === "TEXTAREA");
+  if (e.key === "/" && !digitando) { e.preventDefault(); $("busca").focus(); $("busca").select(); }
+  else if (e.key === "Escape" && alvo === $("busca") && estado.busca) { removerFiltro("busca"); }
+});
+addEventListener("scroll", () => { $("voltarTopo").classList.toggle("visivel", scrollY > 700); }, { passive: true });
+$("voltarTopo").addEventListener("click", () => $("colecao").scrollIntoView({ behavior: "smooth", block: "start" }));
+restaurarHash();
+mostrarSkeletons();
 carregarTudo().catch(err => {
   $("status").innerHTML = `❌ Falha ao carregar a Digi-API (${esc(err.message)}). <button type="button" class="btn" onclick="location.reload()">Tentar de novo</button>`;
   $("grid").innerHTML = `<p class="vazio">Não foi possível conectar à Digi-API. Verifique a internet e recarregue.</p>`;
