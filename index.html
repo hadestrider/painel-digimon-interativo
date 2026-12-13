@@ -167,7 +167,7 @@ input[type=search]{width:100%;padding:12px 14px;border-radius:12px;border:1px so
   background:linear-gradient(90deg,var(--yellow),var(--orange));box-shadow:0 10px 26px rgba(255,140,66,.4);transition:.18s}
 #btnEvoluir:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 14px 32px rgba(255,140,66,.55)}
 #btnEvoluir:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
-.acoes-evo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acoes-evo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .acoes-evo #btnEvoluir{width:auto}
 #btnDegenerar{padding:15px 8px;border:1px solid #7dd3fc;border-radius:14px;cursor:pointer;font-size:1.02rem;font-weight:900;letter-spacing:.1em;color:#e0f2fe;background:linear-gradient(90deg,#075985,#2563eb);box-shadow:0 10px 26px rgba(37,99,235,.35);transition:.18s}
 #btnDegenerar:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 14px 32px rgba(37,99,235,.5)}
@@ -678,14 +678,6 @@ function renderFicha(d, det) {
       <img id="telaImg" src="${esc(d.img)}" alt="Arte de ${esc(d.nome)}">
       <div class="scan"></div><div class="flash" id="flash"></div>
     </div>
-    <div class="anuncio" id="anuncio" role="status"></div>
-    <h3 style="margin:2px 0;font-size:1.6rem">${esc(d.nome)}</h3>
-    <p class="meta"><span class="pill" style="--cor:${CORES[d.atributo]}">${d.atributo}</span> ${d.nivel}${d.categoria ? " · " + esc(d.categoria) : ""} · #${d.id}</p>
-    <p class="meta">Tipo: ${esc(tipo)}<br>🌍 Região/Field: ${esc(fields)}${skills ? `<br>✨ Técnicas: ${esc(skills)}` : ""}</p>
-    ${barras(d)}
-    <p class="hint">HP/ATK/DEF/SPD ilustrativos (semente id+nível). Poder total: <strong>${poder(d)}</strong></p>
-    ${arvoreEvo(d, det)}
-    <div class="progresso" aria-hidden="true"><div id="evoBarra"></div></div>
     <div class="acoes-evo">
       <button id="btnDegenerar" type="button" ${anterior && !estado.evoluindo ? "" : "disabled"}>
         ${anterior ? "↩️ DEGENERAR para " + esc(anterior.digimon) : (det ? "🌱 FORMA INICIAL" : "⏳ Carregando…")}
@@ -693,7 +685,15 @@ function renderFicha(d, det) {
       <button id="btnEvoluir" type="button" ${proximo && !estado.evoluindo ? "" : "disabled"}>
         ${proximo ? "⚡ EVOLUIR para " + esc(proximo.digimon) : (det ? "★ FORMA FINAL ★" : "⏳ Carregando…")}
       </button>
-    </div>`;
+    </div>
+    <div class="progresso" aria-hidden="true"><div id="evoBarra"></div></div>
+    <div class="anuncio" id="anuncio" role="status"></div>
+    <h3 style="margin:2px 0;font-size:1.6rem">${esc(d.nome)}</h3>
+    <p class="meta"><span class="pill" style="--cor:${CORES[d.atributo]}">${d.atributo}</span> ${d.nivel}${d.categoria ? " · " + esc(d.categoria) : ""} · #${d.id}</p>
+    <p class="meta">Tipo: ${esc(tipo)}<br>🌍 Região/Field: ${esc(fields)}${skills ? `<br>✨ Técnicas: ${esc(skills)}` : ""}</p>
+    ${barras(d)}
+    <p class="hint">HP/ATK/DEF/SPD ilustrativos (semente id+nível). Poder total: <strong>${poder(d)}</strong></p>
+    ${arvoreEvo(d, det)}`;
   $("fecharFicha").addEventListener("click", () => $("detalhe").classList.add("oculto"));
   $("detalhe").querySelectorAll(".evo").forEach(b => b.addEventListener("click", () => { if (!estado.evoluindo) selecionar(+b.dataset.id); }));
   const btn = $("btnEvoluir");
