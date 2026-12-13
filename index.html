@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel Digimon Interativo — hadestrider</title>
+<meta name="description" content="Painel interativo demonstrativo com busca, filtros e comparação de Digimon. Dados numéricos ilustrativos.">
+<style>
+/* ===== Tema escuro, limpo e divertido ===== */
+:root{
+  --bg:#0f1226; --surface:#171b36; --surface2:#1e2447; --border:#2e3766;
+  --text:#f2f4ff; --muted:#aab3d6; --accent:#ffd166; --accent2:#4cc9f0;
+  --vacina:#4cc9f0; --virus:#ef476f; --dados:#06d6a0; --livre:#ffd166;
+  --radius:16px; --focus:0 0 0 3px #ffd166;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:radial-gradient(1000px 500px at 20% -10%,#2a2f5e 0,transparent 60%),var(--bg);color:var(--text);line-height:1.5}
+a{color:var(--accent2)}
+:focus-visible{outline:none;box-shadow:var(--focus);border-radius:8px}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 18px 56px}
+header{padding:28px 0 8px}
+.eyebrow{letter-spacing:.14em;text-transform:uppercase;font-size:.78rem;color:var(--accent);font-weight:700}
+h1{margin:.25rem 0 .5rem;font-size:clamp(2rem,5vw,3.2rem);line-height:1.05}
+.lead{color:var(--muted);max-width:72ch;margin:0}
+.badge{display:inline-block;margin-top:14px;padding:6px 12px;border:1px solid var(--border);border-radius:999px;background:var(--surface);font-size:.85rem;color:var(--muted)}
+.badge strong{color:var(--accent)}
+/* Controles */
+.controls{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:12px;margin:26px 0 10px;padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
+@media(max-width:900px){.controls{grid-template-columns:1fr 1fr}}
+@media(max-width:540px){.controls{grid-template-columns:1fr}}
+label{font-size:.85rem;font-weight:650;color:var(--muted);display:block;margin-bottom:6px}
+input,select,button{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--border);background:#10142e;color:var(--text);font:inherit}
+button{cursor:pointer;background:var(--accent);color:#1a1a1a;font-weight:750;border-color:transparent;align-self:end}
+button:hover{filter:brightness(1.05)}
+button.secondary{background:var(--surface2);color:var(--text);border-color:var(--border)}
+.result-count{color:var(--muted);font-size:.92rem;margin:8px 2px 14px}
+/* Grade de cartões */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--border);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:12px}
+.card[aria-selected="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.card-top{display:flex;gap:12px;align-items:center}
+.avatar{width:56px;height:56px;flex:0 0 56px;border-radius:16px;display:grid;place-items:center;font-weight:900;font-size:1.25rem;color:#10142e}
+.avatar[data-attr="Vacina"]{background:var(--vacina)} .avatar[data-attr="Vírus"]{background:var(--virus);color:#fff}
+.avatar[data-attr="Dados"]{background:var(--dados)} .avatar[data-attr="Livre"]{background:var(--livre)}
+.card h2{margin:0;font-size:1.2rem}
+.meta{color:var(--muted);font-size:.88rem;margin:2px 0 0}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:.75rem;padding:3px 9px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}
+.tag.attr{font-weight:750;color:#10142e;border-color:transparent}
+.tag[data-attr="Vacina"]{background:var(--vacina)} .tag[data-attr="Vírus"]{background:var(--virus);color:#fff}
+.tag[data-attr="Dados"]{background:var(--dados)} .tag[data-attr="Livre"]{background:var(--livre)}
+/* Barras de atributos */
+.stat{display:grid;grid-template-columns:92px 1fr 34px;align-items:center;gap:8px;font-size:.82rem;color:var(--muted)}
+.bar{height:8px;background:#0b0e22;border-radius:999px;overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--accent2),var(--accent))}
+.stat b{color:var(--text);text-align:right;font-variant-numeric:tabular-nums}
+.select-btn{margin-top:auto}
+/* Comparação */
+.compare{margin-top:34px;padding:20px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
+.compare h2{margin:0 0 6px}
+.compare p{color:var(--muted);margin:0 0 16px}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:start}
+@media(max-width:700px){.vs{grid-template-columns:1fr}.vs-badge{justify-self:center}}
+.vs-badge{width:52px;height:52px;border-radius:50%;background:var(--accent);color:#1a1a1a;display:grid;place-items:center;font-weight:900;margin-top:28px}
+.fighter{background:#10142e;border:1px solid var(--border);border-radius:14px;padding:16px}
+.fighter h3{margin:0 0 4px;font-size:1.3rem}
+.score{font-size:2rem;font-weight:900;color:var(--accent)}
+table{width:100%;border-collapse:collapse;margin-top:18px;font-size:.95rem}
+caption{text-align:left;font-weight:750;padding-bottom:8px}
+th,td{padding:10px;border-bottom:1px solid var(--border);text-align:left}
+th{color:var(--muted);font-size:.85rem;text-transform:uppercase;letter-spacing:.06em}
+.winner{color:var(--accent);font-weight:800}
+.empty{padding:36px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:var(--radius)}
+footer{margin-top:36px;color:var(--muted);font-size:.88rem}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Projeto demonstrativo · GitHub hadestrider</p>
+    <h1>🌀 Painel Digimon Interativo</h1>
+    <p class="lead">Busque, filtre por nível, tipo e atributo, explore os cartões e compare dois Digimon atributo a atributo. Feito em um único arquivo HTML, sem dependências externas e sem imagens protegidas — só iniciais, cores e CSS.</p>
+    <span class="badge">⚠️ <strong>Dados demonstrativos:</strong> os valores numéricos (HP, ataque, defesa, velocidade e inteligência) são ilustrativos, criados para este painel. Não são dados oficiais.</span>
+  </header>
+
+  <main>
+    <!-- Controles de busca e filtros -->
+    <section aria-labelledby="filtros-titulo">
+      <h2 id="filtros-titulo" class="sr-only">Busca e filtros</h2>
+      <form class="controls" id="filtros" autocomplete="off">
+        <div>
+          <label for="busca">Buscar por nome</label>
+          <input id="busca" type="search" placeholder="Ex.: Agumon, WarGreymon…" aria-describedby="contagem">
+        </div>
+        <div>
+          <label for="filtro-nivel">Nível</label>
+          <select id="filtro-nivel"><option value="">Todos</option></select>
+        </div>
+        <div>
+          <label for="filtro-tipo">Tipo</label>
+          <select id="filtro-tipo"><option value="">Todos</option></select>
+        </div>
+        <div>
+          <label for="filtro-atributo">Atributo</label>
+          <select id="filtro-atributo"><option value="">Todos</option></select>
+        </div>
+        <div>
+          <label aria-hidden="true">&nbsp;</label>
+          <button type="button" id="limpar" class="secondary">Limpar filtros</button>
+        </div>
+      </form>
+      <p class="result-count" id="contagem" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- Grade gerada via JavaScript -->
+    <section aria-label="Lista de Digimon">
+      <div class="grid" id="grade"></div>
+      <div class="empty" id="vazio" hidden>
+        <p><strong>Nenhum Digimon encontrado.</strong></p>
+        <p>Tente outro nome ou limpe os filtros.</p>
+      </div>
+    </section>
+
+    <!-- Comparação entre dois selecionados -->
+    <section class="compare" aria-labelledby="comparar-titulo">
+      <h2 id="comparar-titulo">⚔️ Comparação</h2>
+      <p>Selecione <strong>dois</strong> Digimon nos cartões acima (botão “Selecionar para comparar”). O terceiro clique substitui o mais antigo. Vence cada atributo quem tiver o maior valor ilustrativo.</p>
+      <div id="comparacao" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Projeto de estudo de front-end (HTML/CSS/JS puro). Nomes de Digimon pertencem aos seus respectivos detentores; este painel não usa artes oficiais e não é afiliado à franquia. Valores numéricos são fictícios/demonstrativos.</p>
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   Dados embutidos (demonstrativos)
+   Apenas nome/nível/tipo/atributo + atributos numéricos
+   ILUSTRATIVOS (escala 0–100, HP em escala própria exibida).
+   ============================================================ */
+const DIGIMON = [
+  {nome:"Agumon", nivel:"Infantil", tipo:"Réptil", atributo:"Vacina", hp:62, ataque:58, defesa:50, velocidade:55, inteligencia:48},
+  {nome:"Gabumon", nivel:"Infantil", tipo:"Réptil", atributo:"Dados", hp:60, ataque:55, defesa:54, velocidade:52, inteligencia:56},
+  {nome:"Patamon", nivel:"Infantil", tipo:"Mamífero", atributo:"Dados", hp:52, ataque:48, defesa:46, velocidade:62, inteligencia:54},
+  {nome:"Gatomon", nivel:"Adulto", tipo:"Animal Sagrado", atributo:"Vacina", hp:66, ataque:64, defesa:58, velocidade:74, inteligencia:62},
+  {nome:"Tentomon", nivel:"Infantil", tipo:"Inseto", atributo:"Vacina", hp:56, ataque:52, defesa:58, velocidade:50, inteligencia:68},
+  {nome:"Biyomon", nivel:"Infantil", tipo:"Ave", atributo:"Vacina", hp:54, ataque:56, defesa:44, velocidade:72, inteligencia:52},
+  {nome:"Palmon", nivel:"Infantil", tipo:"Planta", atributo:"Dados", hp:58, ataque:50, defesa:52, velocidade:48, inteligencia:60},
+  {nome:"Gomamon", nivel:"Infantil", tipo:"Mamífero Marinho", atributo:"Vacina", hp:64, ataque:54, defesa:56, velocidade:58, inteligencia:50},
+  {nome:"Greymon", nivel:"Adulto", tipo:"Dinossauro", atributo:"Vacina", hp:78, ataque:80, defesa:72, velocidade:56, inteligencia:54},
+  {nome:"Garurumon", nivel:"Adulto", tipo:"Animal", atributo:"Vacina", hp:76, ataque:78, defesa:68, velocidade:80, inteligencia:60},
+  {nome:"Angemon", nivel:"Adulto", tipo:"Anjo", atributo:"Vacina", hp:72, ataque:76, defesa:70, velocidade:68, inteligencia:78},
+  {nome:"MetalGreymon", nivel:"Perfeito", tipo:"Ciborgue", atributo:"Vacina", hp:88, ataque:90, defesa:86, velocidade:58, inteligencia:64},
+  {nome:"WereGarurumon", nivel:"Perfeito", tipo:"Homem-Animal", atributo:"Vacina", hp:84, ataque:88, defesa:76, velocidade:90, inteligencia:70},
+  {nome:"MagnaAngemon", nivel:"Perfeito", tipo:"Arcanjo", atributo:"Vacina", hp:84, ataque:86, defesa:82, velocidade:78, inteligencia:90},
+  {nome:"WarGreymon", nivel:"Mega", tipo:"Homem-Dragão", atributo:"Vacina", hp:94, ataque:97, defesa:92, velocidade:84, inteligencia:80},
+  {nome:"MetalGarurumon", nivel:"Mega", tipo:"Ciborgue", atributo:"Dados", hp:92, ataque:94, defesa:90, velocidade:96, inteligencia:86},
+  {nome:"Seraphimon", nivel:"Mega", tipo:"Serafim", atributo:"Vacina", hp:93, ataque:95, defesa:91, velocidade:82, inteligencia:97},
+  {nome:"Omnimon", nivel:"Mega", tipo:"Cavaleiro Sagrado", atributo:"Vacina", hp:98, ataque:99, defesa:96, velocidade:92, inteligencia:94}
+];
+
+const ATRIBUTOS = [
+  {chave:"hp", rotulo:"HP"},
+  {chave:"ataque", rotulo:"Ataque"},
+  {chave:"defesa", rotulo:"Defesa"},
+  {chave:"velocidade", rotulo:"Velocidade"},
+  {chave:"inteligencia", rotulo:"Inteligência"}
+];
+
+/* Estado: até 2 nomes selecionados para comparar */
+let selecionados = ["WarGreymon", "MetalGarurumon"];
+
+const $ = (id) => document.getElementById(id);
+const grade = $("grade"), vazio = $("vazio"), contagem = $("contagem");
+
+/* Preenche um <select> com valores únicos ordenados */
+function preencherSelect(id, valores) {
+  const sel = $(id);
+  [...new Set(valores)].sort((a,b)=>a.localeCompare(b,"pt-BR")).forEach(v=>{
+    const opt=document.createElement("option"); opt.value=v; opt.textContent=v; sel.appendChild(opt);
+  });
+}
+preencherSelect("filtro-nivel", DIGIMON.map(d=>d.nivel));
+preencherSelect("filtro-tipo", DIGIMON.map(d=>d.tipo));
+preencherSelect("filtro-atributo", DIGIMON.map(d=>d.atributo));
+
+/* Iniciais para o avatar CSS (sem imagens protegidas) */
+function iniciais(nome){ return nome.replace(/[^A-Za-zÀ-ÿ]/g,"").slice(0,2).toUpperCase(); }
+
+/* Escapa texto antes de injetar no HTML */
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+function barrasHTML(d){
+  return ATRIBUTOS.map(a=>`
+    <div class="stat">
+      <span>${a.rotulo}</span>
+      <span class="bar" role="img" aria-label="${a.rotulo}: ${d[a.chave]} de 100"><i style="width:${d[a.chave]}%"></i></span>
+      <b>${d[a.chave]}</b>
+    </div>`).join("");
+}
+
+function filtrar(){
+  const busca = $("busca").value.trim().toLowerCase();
+  const nivel = $("filtro-nivel").value, tipo = $("filtro-tipo").value, atributo = $("filtro-atributo").value;
+  return DIGIMON.filter(d =>
+    (!busca || d.nome.toLowerCase().includes(busca)) &&
+    (!nivel || d.nivel===nivel) && (!tipo || d.tipo===tipo) && (!atributo || d.atributo===atributo)
+  );
+}
+
+function renderizar(){
+  const lista = filtrar();
+  contagem.textContent = `${lista.length} de ${DIGIMON.length} Digimon exibidos` +
+    (selecionados.length ? ` · selecionados para comparar: ${selecionados.join(" × ")}` : "");
+  vazio.hidden = lista.length > 0;
+  grade.innerHTML = lista.map(d=>{
+    const sel = selecionados.includes(d.nome);
+    return `<article class="card" aria-selected="${sel}">
+      <div class="card-top">
+        <div class="avatar" data-attr="${esc(d.atributo)}" aria-hidden="true">${esc(iniciais(d.nome))}</div>
+        <div><h2>${esc(d.nome)}</h2><p class="meta">${esc(d.nivel)} · ${esc(d.tipo)}</p></div>
+      </div>
+      <div class="tags">
+        <span class="tag attr" data-attr="${esc(d.atributo)}">${esc(d.atributo)}</span>
+        <span class="tag">${esc(d.nivel)}</span><span class="tag">${esc(d.tipo)}</span>
+      </div>
+      <div>${barrasHTML(d)}</div>
+      <button type="button" class="select-btn ${sel?"":"secondary"}" data-nome="${esc(d.nome)}" aria-pressed="${sel}">
+        ${sel ? "✓ Selecionado — clique para remover" : "Selecionar para comparar"}
+      </button>
+    </article>`;
+  }).join("");
+  grade.querySelectorAll("[data-nome]").forEach(btn=>{
+    btn.addEventListener("click", ()=>alternarSelecao(btn.dataset.nome));
+  });
+  renderizarComparacao();
+}
+
+/* Mantém no máximo 2 selecionados (o 3º substitui o mais antigo) */
+function alternarSelecao(nome){
+  if (selecionados.includes(nome)) selecionados = selecionados.filter(n=>n!==nome);
+  else { selecionados.push(nome); if (selecionados.length>2) selecionados.shift(); }
+  renderizar();
+}
+
+function total(d){ return ATRIBUTOS.reduce((s,a)=>s+d[a.chave],0); }
+
+function renderizarComparacao(){
+  const box = $("comparacao");
+  if (selecionados.length < 2){
+    box.innerHTML = `<p>Selecione ${2-selecionados.length} Digimon a mais para ver a comparação lado a lado.</p>`;
+    return;
+  }
+  const [a,b] = selecionados.map(n=>DIGIMON.find(d=>d.nome===n));
+  let vitoriasA=0, vitoriasB=0;
+  const linhas = ATRIBUTOS.map(attr=>{
+    const va=a[attr.chave], vb=b[attr.chave];
+    let vencedor="Empate";
+    if (va>vb){ vencedor=a.nome; vitoriasA++; } else if (vb>va){ vencedor=b.nome; vitoriasB++; }
+    return `<tr><th scope="row">${attr.rotulo}</th>
+      <td class="${va>vb?"winner":""}">${va}${va>vb?" 🏆":""}</td>
+      <td class="${vb>va?"winner":""}">${vb}${vb>va?" 🏆":""}</td>
+      <td>${esc(vencedor)}</td></tr>`;
+  }).join("");
+  const placar = vitoriasA===vitoriasB ? "Empate geral!" :
+    `${vitoriasA>vitoriasB?a.nome:b.nome} vence por ${Math.max(vitoriasA,vitoriasB)} a ${Math.min(vitoriasA,vitoriasB)} nos atributos.`;
+  const lutador = (d,v)=>`<div class="fighter">
+      <h3>${esc(d.nome)}</h3>
+      <p class="meta">${esc(d.nivel)} · ${esc(d.tipo)} · ${esc(d.atributo)}</p>
+      <p><span class="score">${total(d)}</span> <span class="meta">pontos totais (ilustrativos) · ${v} atributo(s) vencido(s)</span></p>
+      ${barrasHTML(d)}
+    </div>`;
+  box.innerHTML = `
+    <div class="vs">${lutador(a,vitoriasA)}<div class="vs-badge" aria-hidden="true">VS</div>${lutador(b,vitoriasB)}</div>
+    <table>
+      <caption>Resultado por atributo — ${esc(placar)}</caption>
+      <thead><tr><th scope="col">Atributo</th><th scope="col">${esc(a.nome)}</th><th scope="col">${esc(b.nome)}</th><th scope="col">Vencedor</th></tr></thead>
+      <tbody>${linhas}</tbody>
+    </table>`;
+}
+
+/* Eventos dos filtros */
+["busca","filtro-nivel","filtro-tipo","filtro-atributo"].forEach(id=>{
+  $(id).addEventListener("input", renderizar);
+  $(id).addEventListener("change", renderizar);
+});
+$("filtros").addEventListener("submit", e=>e.preventDefault());
+$("limpar").addEventListener("click", ()=>{
+  $("busca").value=""; $("filtro-nivel").value=""; $("filtro-tipo").value=""; $("filtro-atributo").value="";
+  renderizar(); $("busca").focus();
+});
+
+/* Primeira renderização */
+renderizar();
+</script>
+</body>
+</html>
