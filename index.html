@@ -3,301 +3,561 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Painel Digimon Interativo — hadestrider</title>
-<meta name="description" content="Painel interativo demonstrativo com busca, filtros e comparação de Digimon. Dados numéricos ilustrativos.">
+<title>Digidex BI — Painel Digimon Interativo</title>
+<meta name="description" content="Painel estilo Digidex com essência de Power BI: KPIs, segmentações, gráficos, comparação e animação de evolução. Atributos ilustrativos.">
 <style>
-/* ===== Tema escuro, limpo e divertido ===== */
 :root{
-  --bg:#0f1226; --surface:#171b36; --surface2:#1e2447; --border:#2e3766;
-  --text:#f2f4ff; --muted:#aab3d6; --accent:#ffd166; --accent2:#4cc9f0;
-  --vacina:#4cc9f0; --virus:#ef476f; --dados:#06d6a0; --livre:#ffd166;
-  --radius:16px; --focus:0 0 0 3px #ffd166;
+  --bg:#070b1e; --panel:rgba(18,24,54,.88); --panel2:rgba(26,34,72,.92);
+  --border:#33407c; --text:#f4f6ff; --muted:#a9b4e0;
+  --yellow:#ffd166; --cyan:#4cc9f0; --pink:#ef476f; --green:#06d6a0; --orange:#ff8c42;
+  --vacina:#4cc9f0; --dados:#06d6a0; --virus:#ef476f; --livre:#ffd166;
+  --radius:18px; --focus:0 0 0 3px #ffd166;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:radial-gradient(1000px 500px at 20% -10%,#2a2f5e 0,transparent 60%),var(--bg);color:var(--text);line-height:1.5}
-a{color:var(--accent2)}
+body{
+  margin:0;color:var(--text);line-height:1.5;
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  background:
+    radial-gradient(900px 480px at 12% -8%,rgba(76,201,240,.35),transparent 60%),
+    radial-gradient(900px 520px at 92% 0%,rgba(239,71,111,.28),transparent 60%),
+    radial-gradient(760px 620px at 50% 115%,rgba(6,214,160,.22),transparent 62%),
+    linear-gradient(160deg,#0a1030 0%,#070b1e 55%,#0d0830 100%);
+  background-attachment:fixed;min-height:100vh;position:relative;overflow-x:hidden;
+}
+/* Grade digital + circuitos (CSS puro, sem arte protegida) */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    linear-gradient(rgba(76,201,240,.07) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(76,201,240,.07) 1px,transparent 1px);
+  background-size:44px 44px;
+  mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 30%,transparent 100%);
+}
+body::after{
+  content:"0101 1100 0011 1010 0110 1001 1110 0100 1011 0111 0001 1101";
+  position:fixed;left:0;right:0;bottom:-6px;z-index:0;pointer-events:none;
+  font-family:ui-monospace,Consolas,monospace;font-size:15px;letter-spacing:.55em;
+  color:rgba(76,201,240,.10);white-space:nowrap;overflow:hidden;text-align:center;
+}
+.wrap{max-width:1240px;margin:0 auto;padding:26px 18px 64px;position:relative;z-index:1}
 :focus-visible{outline:none;box-shadow:var(--focus);border-radius:8px}
-.wrap{max-width:1180px;margin:0 auto;padding:24px 18px 56px}
-header{padding:28px 0 8px}
-.eyebrow{letter-spacing:.14em;text-transform:uppercase;font-size:.78rem;color:var(--accent);font-weight:700}
-h1{margin:.25rem 0 .5rem;font-size:clamp(2rem,5vw,3.2rem);line-height:1.05}
-.lead{color:var(--muted);max-width:72ch;margin:0}
-.badge{display:inline-block;margin-top:14px;padding:6px 12px;border:1px solid var(--border);border-radius:999px;background:var(--surface);font-size:.85rem;color:var(--muted)}
-.badge strong{color:var(--accent)}
-/* Controles */
-.controls{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:12px;margin:26px 0 10px;padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
-@media(max-width:900px){.controls{grid-template-columns:1fr 1fr}}
-@media(max-width:540px){.controls{grid-template-columns:1fr}}
-label{font-size:.85rem;font-weight:650;color:var(--muted);display:block;margin-bottom:6px}
-input,select,button{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--border);background:#10142e;color:var(--text);font:inherit}
-button{cursor:pointer;background:var(--accent);color:#1a1a1a;font-weight:750;border-color:transparent;align-self:end}
-button:hover{filter:brightness(1.05)}
-button.secondary{background:var(--surface2);color:var(--text);border-color:var(--border)}
-.result-count{color:var(--muted);font-size:.92rem;margin:8px 2px 14px}
-/* Grade de cartões */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
-.card{background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--border);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:12px}
-.card[aria-selected="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
-.card-top{display:flex;gap:12px;align-items:center}
-.avatar{width:56px;height:56px;flex:0 0 56px;border-radius:16px;display:grid;place-items:center;font-weight:900;font-size:1.25rem;color:#10142e}
-.avatar[data-attr="Vacina"]{background:var(--vacina)} .avatar[data-attr="Vírus"]{background:var(--virus);color:#fff}
-.avatar[data-attr="Dados"]{background:var(--dados)} .avatar[data-attr="Livre"]{background:var(--livre)}
-.card h2{margin:0;font-size:1.2rem}
-.meta{color:var(--muted);font-size:.88rem;margin:2px 0 0}
-.tags{display:flex;flex-wrap:wrap;gap:6px}
-.tag{font-size:.75rem;padding:3px 9px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}
-.tag.attr{font-weight:750;color:#10142e;border-color:transparent}
-.tag[data-attr="Vacina"]{background:var(--vacina)} .tag[data-attr="Vírus"]{background:var(--virus);color:#fff}
-.tag[data-attr="Dados"]{background:var(--dados)} .tag[data-attr="Livre"]{background:var(--livre)}
-/* Barras de atributos */
-.stat{display:grid;grid-template-columns:92px 1fr 34px;align-items:center;gap:8px;font-size:.82rem;color:var(--muted)}
-.bar{height:8px;background:#0b0e22;border-radius:999px;overflow:hidden}
-.bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--accent2),var(--accent))}
-.stat b{color:var(--text);text-align:right;font-variant-numeric:tabular-nums}
-.select-btn{margin-top:auto}
-/* Comparação */
-.compare{margin-top:34px;padding:20px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
-.compare h2{margin:0 0 6px}
-.compare p{color:var(--muted);margin:0 0 16px}
-.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:start}
-@media(max-width:700px){.vs{grid-template-columns:1fr}.vs-badge{justify-self:center}}
-.vs-badge{width:52px;height:52px;border-radius:50%;background:var(--accent);color:#1a1a1a;display:grid;place-items:center;font-weight:900;margin-top:28px}
-.fighter{background:#10142e;border:1px solid var(--border);border-radius:14px;padding:16px}
-.fighter h3{margin:0 0 4px;font-size:1.3rem}
-.score{font-size:2rem;font-weight:900;color:var(--accent)}
-table{width:100%;border-collapse:collapse;margin-top:18px;font-size:.95rem}
-caption{text-align:left;font-weight:750;padding-bottom:8px}
-th,td{padding:10px;border-bottom:1px solid var(--border);text-align:left}
-th{color:var(--muted);font-size:.85rem;text-transform:uppercase;letter-spacing:.06em}
-.winner{color:var(--accent);font-weight:800}
-.empty{padding:36px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:var(--radius)}
-footer{margin-top:36px;color:var(--muted);font-size:.88rem}
-.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+a{color:var(--cyan)}
+/* ===== Cabeçalho estilo Digidex ===== */
+header{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;
+  background:linear-gradient(120deg,rgba(239,71,111,.22),rgba(76,201,240,.16) 55%,rgba(255,209,102,.14)),var(--panel);
+  border:1px solid var(--border);border-radius:22px;padding:22px 24px;
+  box-shadow:0 18px 44px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08)}
+.eyebrow{letter-spacing:.16em;text-transform:uppercase;font-size:.76rem;color:var(--yellow);font-weight:800}
+h1{margin:.2rem 0 .35rem;font-size:clamp(2rem,5vw,3.1rem);line-height:1.02}
+h1 .glow{color:var(--cyan);text-shadow:0 0 18px rgba(76,201,240,.75)}
+.lead{color:var(--muted);max-width:68ch;margin:0}
+.lights{display:flex;gap:10px;align-items:center}
+.lens{width:54px;height:54px;border-radius:50%;flex:none;
+  background:radial-gradient(circle at 34% 30%,#dff6ff 0 14%,#4cc9f0 32%,#1565d8 68%,#0a2a6b 100%);
+  border:4px solid #dfe8ff;box-shadow:0 0 22px rgba(76,201,240,.8)}
+.dot{width:15px;height:15px;border-radius:50%;flex:none;border:2px solid rgba(255,255,255,.65)}
+.dot.r{background:#ef476f;box-shadow:0 0 12px #ef476f}.dot.y{background:#ffd166;box-shadow:0 0 12px #ffd166}.dot.g{background:#06d6a0;box-shadow:0 0 12px #06d6a0}
+.badge{display:inline-block;margin-top:12px;padding:6px 12px;border:1px solid var(--border);
+  border-radius:999px;background:rgba(7,11,30,.55);font-size:.85rem;color:var(--muted)}
+.badge strong{color:var(--yellow)}
+/* ===== KPIs estilo Power BI ===== */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
+@media(max-width:900px){.kpis{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.kpis{grid-template-columns:1fr}}
+.kpi{background:var(--panel);border:1px solid var(--border);border-top:4px solid var(--cyan);
+  border-radius:var(--radius);padding:16px 18px;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.kpi:nth-child(2){border-top-color:var(--yellow)}.kpi:nth-child(3){border-top-color:var(--green)}.kpi:nth-child(4){border-top-color:var(--pink)}
+.kpi .label{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.kpi .value{font-size:2.15rem;font-weight:800;line-height:1.1;margin:4px 0 2px}
+.kpi .sub{color:var(--muted);font-size:.88rem}
+.attr-mini{display:grid;gap:5px;margin-top:8px;font-size:.85rem}
+.attr-mini .row{display:grid;grid-template-columns:58px 1fr 26px;gap:8px;align-items:center}
+.track{height:9px;background:rgba(255,255,255,.10);border-radius:99px;overflow:hidden}
+.fill{height:100%;border-radius:99px;transition:width .55s ease}
+/* ===== Segmentações (slicers) ===== */
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
+  padding:18px;box-shadow:0 10px 26px rgba(0,0,0,.35);margin:0 0 18px}
+.panel h2{margin:0 0 4px;font-size:1.25rem}
+.panel .hint{color:var(--muted);margin:0 0 14px;font-size:.92rem}
+.slicers{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:16px;align-items:end}
+@media(max-width:960px){.slicers{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.slicers{grid-template-columns:1fr}}
+label{font-size:.83rem;font-weight:700;color:var(--muted);display:block;margin-bottom:7px;letter-spacing:.04em}
+input[type=search]{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--border);
+  background:rgba(7,11,30,.75);color:var(--text);font-size:1rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--border);background:rgba(7,11,30,.6);color:var(--muted);
+  padding:8px 13px;border-radius:999px;cursor:pointer;font-weight:700;font-size:.9rem;transition:.18s}
+.chip:hover{color:var(--text);border-color:var(--cyan)}
+.chip[aria-pressed=true]{background:var(--cyan);border-color:var(--cyan);color:#04263b;box-shadow:0 0 16px rgba(76,201,240,.55)}
+.chip[data-grupo=atributo][aria-pressed=true]{background:var(--yellow);border-color:var(--yellow);color:#3a2a00;box-shadow:0 0 16px rgba(255,209,102,.5)}
+.btn{border:1px solid var(--border);background:var(--panel2);color:var(--text);
+  padding:11px 16px;border-radius:12px;cursor:pointer;font-weight:800;transition:.18s}
+.btn:hover{border-color:var(--cyan);transform:translateY(-1px)}
+/* ===== Layout principal ===== */
+.layout{display:grid;grid-template-columns:1.65fr 1fr;gap:18px;align-items:start}
+@media(max-width:1020px){.layout{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px}
+.card{background:linear-gradient(170deg,rgba(255,255,255,.06),transparent 42%),var(--panel);
+  border:1px solid var(--border);border-radius:var(--radius);padding:14px;cursor:pointer;
+  transition:transform .18s,border-color .18s,box-shadow .18s;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:var(--cor,var(--cyan))}
+.card:hover{transform:translateY(-4px);border-color:var(--cor,var(--cyan));box-shadow:0 16px 34px rgba(0,0,0,.45),0 0 20px color-mix(in srgb,var(--cor,var(--cyan)) 35%,transparent)}
+.card.selecionado{border-color:var(--yellow);box-shadow:0 0 0 2px var(--yellow),0 16px 34px rgba(0,0,0,.45)}
+.card .art{height:168px;display:grid;place-items:center;border-radius:14px;margin-bottom:10px;
+  background:
+    radial-gradient(circle at 50% 78%,color-mix(in srgb,var(--cor,var(--cyan)) 38%,transparent),transparent 62%),
+    linear-gradient(rgba(76,201,240,.10) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(76,201,240,.10) 1px,transparent 1px),
+    rgba(7,11,30,.55);
+  background-size:auto,26px 26px,26px 26px,auto}
+.card img{max-height:158px;max-width:92%;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55));transition:transform .2s}
+.card:hover img{transform:scale(1.06)}
+.card h3{margin:0;font-size:1.12rem}
+.meta{color:var(--muted);font-size:.87rem;margin:2px 0 10px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.76rem;font-weight:800;
+  background:color-mix(in srgb,var(--cor,var(--cyan)) 24%,transparent);color:var(--text);
+  border:1px solid color-mix(in srgb,var(--cor,var(--cyan)) 65%,transparent)}
+.power{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 4px;font-size:.85rem;color:var(--muted)}
+.power b{font-size:1.25rem;color:var(--yellow)}
+.card .acoes{display:flex;gap:8px;margin-top:12px}
+.card .acoes button{flex:1;padding:9px 6px;border-radius:10px;border:1px solid var(--border);
+  background:rgba(7,11,30,.6);color:var(--text);font-weight:800;cursor:pointer;font-size:.86rem}
+.card .acoes button:hover{border-color:var(--cyan)}
+.card .acoes button[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
+.vazio{grid-column:1/-1;text-align:center;color:var(--muted);padding:38px 10px}
+/* ===== Ficha Digidex / detalhe ===== */
+.detalhe{position:sticky;top:16px}
+@media(max-width:1020px){.detalhe{position:static}}
+.tela{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--border);
+  background:
+    radial-gradient(circle at 50% 82%,color-mix(in srgb,var(--cor,var(--cyan)) 45%,transparent),transparent 64%),
+    linear-gradient(rgba(76,201,240,.12) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(76,201,240,.12) 1px,transparent 1px),
+    linear-gradient(180deg,#101a4a,#070b1e);
+  background-size:auto,30px 30px,30px 30px,auto;
+  min-height:330px;display:grid;place-items:center;padding:22px}
+.tela img{max-height:300px;max-width:88%;object-fit:contain;filter:drop-shadow(0 16px 22px rgba(0,0,0,.6));position:relative;z-index:2}
+.tela .scan{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.35;
+  background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.35) 3px 4px)}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:4;pointer-events:none}
+.particula{position:absolute;z-index:5;pointer-events:none;font-family:ui-monospace,Consolas,monospace;
+  font-weight:800;color:var(--cyan);text-shadow:0 0 10px var(--cyan);animation:subir 1.5s ease-out forwards}
+@keyframes subir{to{transform:translate(var(--dx),-190px) rotate(var(--rot));opacity:0}}
+.tela.evoluindo img{animation:tremer .12s infinite}
+.tela.silhueta img{filter:brightness(0) drop-shadow(0 0 26px var(--cyan))}
+@keyframes tremer{0%{transform:translate(0,0) scale(1.02)}25%{transform:translate(3px,-2px) scale(1.05)}50%{transform:translate(-3px,2px) scale(1.03)}75%{transform:translate(2px,3px) scale(1.06)}100%{transform:translate(0,0) scale(1.02)}}
+.anuncio{min-height:1.6em;text-align:center;font-weight:900;font-size:1.15rem;color:var(--yellow);
+  text-shadow:0 0 16px rgba(255,209,102,.55);margin:12px 0 4px}
+.progresso{height:14px;background:rgba(255,255,255,.10);border:1px solid var(--border);border-radius:99px;overflow:hidden;margin:8px 0 14px}
+.progresso>div{height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--cyan),var(--green),var(--yellow));transition:width .2s linear}
+#btnEvoluir{width:100%;padding:15px;border:none;border-radius:14px;cursor:pointer;
+  font-size:1.12rem;font-weight:900;letter-spacing:.14em;color:#2a1600;
+  background:linear-gradient(90deg,var(--yellow),var(--orange));box-shadow:0 10px 26px rgba(255,140,66,.4);transition:.18s}
+#btnEvoluir:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 14px 32px rgba(255,140,66,.55)}
+#btnEvoluir:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.barras{display:grid;gap:9px;margin:14px 0}
+.barra{display:grid;grid-template-columns:44px 1fr 38px;gap:10px;align-items:center;font-size:.9rem}
+.barra .track{height:13px}
+.barra b{text-align:right}
+.linha-evo{display:flex;align-items:stretch;gap:6px;margin:14px 0 4px;overflow-x:auto;padding-bottom:6px}
+.evo{flex:1;min-width:78px;background:rgba(7,11,30,.6);border:1px solid var(--border);border-radius:14px;
+  padding:8px 4px;cursor:pointer;color:var(--muted);font-weight:700;font-size:.78rem;text-align:center;transition:.18s}
+.evo img{height:58px;max-width:92%;object-fit:contain;display:block;margin:0 auto 4px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
+.evo:hover{border-color:var(--cyan);color:var(--text)}
+.evo.atual{border-color:var(--yellow);color:var(--yellow);box-shadow:0 0 14px rgba(255,209,102,.4)}
+.seta{align-self:center;color:var(--cyan);font-weight:900}
+/* ===== Gráfico e comparação ===== */
+.chart{display:grid;gap:12px;margin-top:8px}
+.chart .row{display:grid;grid-template-columns:110px 1fr 52px;gap:12px;align-items:center}
+.chart .track{height:24px;border-radius:8px}
+.chart .fill{border-radius:8px}
+.vs-head{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;text-align:center;margin-bottom:14px}
+.vs-head img{height:120px;max-width:90%;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55))}
+.vs-badge{font-size:1.5rem;font-weight:900;color:var(--pink);text-shadow:0 0 16px rgba(239,71,111,.6)}
+.vs-row{display:grid;grid-template-columns:1fr 52px 1fr;gap:10px;align-items:center;margin:8px 0;font-size:.92rem}
+.vs-row .lado{display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:center}
+.vs-row .lado.dir{grid-template-columns:1fr 34px;text-align:right}
+.vs-row .track{height:15px}
+.vs-row .dir .fill{margin-left:auto}
+footer{color:var(--muted);font-size:.88rem;text-align:center;margin-top:26px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <p class="eyebrow">Projeto demonstrativo · GitHub hadestrider</p>
-    <h1>🌀 Painel Digimon Interativo</h1>
-    <p class="lead">Busque, filtre por nível, tipo e atributo, explore os cartões e compare dois Digimon atributo a atributo. Feito em um único arquivo HTML, sem dependências externas e sem imagens protegidas — só iniciais, cores e CSS.</p>
-    <span class="badge">⚠️ <strong>Dados demonstrativos:</strong> os valores numéricos (HP, ataque, defesa, velocidade e inteligência) são ilustrativos, criados para este painel. Não são dados oficiais.</span>
+    <div>
+      <div class="eyebrow">Digidex · Business Intelligence</div>
+      <h1>Painel <span class="glow">Digimon</span> Interativo</h1>
+      <p class="lead">Uma Digidex com essência de Power BI: cartões de KPI, segmentações, gráficos, comparação lado a lado e evolução animada das linhas clássicas.</p>
+      <span class="badge">⚠️ Atributos numéricos <strong>ilustrativos</strong> — projeto de fã, sem afiliação oficial</span>
+    </div>
+    <div class="lights" aria-hidden="true"><span class="lens"></span><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
   </header>
 
-  <main>
-    <!-- Controles de busca e filtros -->
-    <section aria-labelledby="filtros-titulo">
-      <h2 id="filtros-titulo" class="sr-only">Busca e filtros</h2>
-      <form class="controls" id="filtros" autocomplete="off">
-        <div>
-          <label for="busca">Buscar por nome</label>
-          <input id="busca" type="search" placeholder="Ex.: Agumon, WarGreymon…" aria-describedby="contagem">
-        </div>
-        <div>
-          <label for="filtro-nivel">Nível</label>
-          <select id="filtro-nivel"><option value="">Todos</option></select>
-        </div>
-        <div>
-          <label for="filtro-tipo">Tipo</label>
-          <select id="filtro-tipo"><option value="">Todos</option></select>
-        </div>
-        <div>
-          <label for="filtro-atributo">Atributo</label>
-          <select id="filtro-atributo"><option value="">Todos</option></select>
-        </div>
-        <div>
-          <label aria-hidden="true">&nbsp;</label>
-          <button type="button" id="limpar" class="secondary">Limpar filtros</button>
-        </div>
-      </form>
-      <p class="result-count" id="contagem" role="status" aria-live="polite"></p>
-    </section>
+  <section class="kpis" aria-label="Indicadores">
+    <div class="kpi"><div class="label">Digimon exibidos</div><div class="value" id="kpiTotal">–</div><div class="sub" id="kpiTotalSub">de 27 no painel</div></div>
+    <div class="kpi"><div class="label">Poder médio</div><div class="value" id="kpiPoder">–</div><div class="sub">média ilustrativa dos filtrados</div></div>
+    <div class="kpi"><div class="label">Por atributo</div><div class="attr-mini" id="kpiAtributos"></div></div>
+    <div class="kpi"><div class="label">Mais forte (filtro)</div><div class="value" id="kpiTop" style="font-size:1.45rem;padding-top:8px">–</div><div class="sub" id="kpiTopSub">maior poder total</div></div>
+  </section>
 
-    <!-- Grade gerada via JavaScript -->
-    <section aria-label="Lista de Digimon">
-      <div class="grid" id="grade"></div>
-      <div class="empty" id="vazio" hidden>
-        <p><strong>Nenhum Digimon encontrado.</strong></p>
-        <p>Tente outro nome ou limpe os filtros.</p>
-      </div>
-    </section>
+  <section class="panel" aria-label="Segmentações">
+    <h2>🎛️ Segmentações</h2>
+    <p class="hint">Como no Power BI: clique nos filtros e todos os visuais respondem juntos.</p>
+    <div class="slicers">
+      <div><label for="busca">Buscar por nome</label><input type="search" id="busca" placeholder="Ex.: Agumon, WarGreymon, Angemon…"></div>
+      <div><label>Atributo</label><div class="chips" id="chipsAtributo"></div></div>
+      <div><label>Nível</label><div class="chips" id="chipsNivel"></div></div>
+      <button class="btn" id="limpar" type="button">Limpar filtros</button>
+    </div>
+    <p class="hint" id="status" role="status" style="margin:12px 0 0"></p>
+  </section>
 
-    <!-- Comparação entre dois selecionados -->
-    <section class="compare" aria-labelledby="comparar-titulo">
-      <h2 id="comparar-titulo">⚔️ Comparação</h2>
-      <p>Selecione <strong>dois</strong> Digimon nos cartões acima (botão “Selecionar para comparar”). O terceiro clique substitui o mais antigo. Vence cada atributo quem tiver o maior valor ilustrativo.</p>
-      <div id="comparacao" aria-live="polite"></div>
-    </section>
-  </main>
+  <div class="layout">
+    <main>
+      <section class="panel" aria-label="Grade de Digimon">
+        <h2>🗂️ Coleção</h2>
+        <p class="hint">Clique num cartão para abrir a ficha na Digidex. Use “Comparar” em dois cartões para o duelo de atributos.</p>
+        <div class="grid" id="grid"></div>
+      </section>
+
+      <section class="panel" aria-label="Gráfico de poder médio por nível">
+        <h2>📊 Poder médio por nível</h2>
+        <p class="hint">Gráfico de barras calculado sobre os Digimon filtrados (valores ilustrativos).</p>
+        <div class="chart" id="chart"></div>
+      </section>
+
+      <section class="panel" aria-label="Comparação" id="painelVs">
+        <h2>⚔️ Comparação</h2>
+        <div id="vs"><p class="hint">Selecione dois Digimon com o botão “Comparar” nos cartões.</p></div>
+      </section>
+    </main>
+
+    <aside class="panel detalhe" aria-label="Ficha Digidex" id="detalhe"></aside>
+  </div>
 
   <footer>
-    <p>Projeto de estudo de front-end (HTML/CSS/JS puro). Nomes de Digimon pertencem aos seus respectivos detentores; este painel não usa artes oficiais e não é afiliado à franquia. Valores numéricos são fictícios/demonstrativos.</p>
+    Projeto de fã, sem afiliação com a franquia Digimon. Imagens carregadas via
+    <a href="https://digi-api.com" target="_blank" rel="noopener">Digi-API</a>.
+    HP/ATK/DEF/SPD são valores ilustrativos criados para este painel demonstrativo.
   </footer>
 </div>
 
 <script>
 "use strict";
-/* ============================================================
-   Dados embutidos (demonstrativos)
-   Apenas nome/nível/tipo/atributo + atributos numéricos
-   ILUSTRATIVOS (escala 0–100, HP em escala própria exibida).
-   ============================================================ */
-const DIGIMON = [
-  {nome:"Agumon", nivel:"Infantil", tipo:"Réptil", atributo:"Vacina", hp:62, ataque:58, defesa:50, velocidade:55, inteligencia:48},
-  {nome:"Gabumon", nivel:"Infantil", tipo:"Réptil", atributo:"Dados", hp:60, ataque:55, defesa:54, velocidade:52, inteligencia:56},
-  {nome:"Patamon", nivel:"Infantil", tipo:"Mamífero", atributo:"Dados", hp:52, ataque:48, defesa:46, velocidade:62, inteligencia:54},
-  {nome:"Gatomon", nivel:"Adulto", tipo:"Animal Sagrado", atributo:"Vacina", hp:66, ataque:64, defesa:58, velocidade:74, inteligencia:62},
-  {nome:"Tentomon", nivel:"Infantil", tipo:"Inseto", atributo:"Vacina", hp:56, ataque:52, defesa:58, velocidade:50, inteligencia:68},
-  {nome:"Biyomon", nivel:"Infantil", tipo:"Ave", atributo:"Vacina", hp:54, ataque:56, defesa:44, velocidade:72, inteligencia:52},
-  {nome:"Palmon", nivel:"Infantil", tipo:"Planta", atributo:"Dados", hp:58, ataque:50, defesa:52, velocidade:48, inteligencia:60},
-  {nome:"Gomamon", nivel:"Infantil", tipo:"Mamífero Marinho", atributo:"Vacina", hp:64, ataque:54, defesa:56, velocidade:58, inteligencia:50},
-  {nome:"Greymon", nivel:"Adulto", tipo:"Dinossauro", atributo:"Vacina", hp:78, ataque:80, defesa:72, velocidade:56, inteligencia:54},
-  {nome:"Garurumon", nivel:"Adulto", tipo:"Animal", atributo:"Vacina", hp:76, ataque:78, defesa:68, velocidade:80, inteligencia:60},
-  {nome:"Angemon", nivel:"Adulto", tipo:"Anjo", atributo:"Vacina", hp:72, ataque:76, defesa:70, velocidade:68, inteligencia:78},
-  {nome:"MetalGreymon", nivel:"Perfeito", tipo:"Ciborgue", atributo:"Vacina", hp:88, ataque:90, defesa:86, velocidade:58, inteligencia:64},
-  {nome:"WereGarurumon", nivel:"Perfeito", tipo:"Homem-Animal", atributo:"Vacina", hp:84, ataque:88, defesa:76, velocidade:90, inteligencia:70},
-  {nome:"MagnaAngemon", nivel:"Perfeito", tipo:"Arcanjo", atributo:"Vacina", hp:84, ataque:86, defesa:82, velocidade:78, inteligencia:90},
-  {nome:"WarGreymon", nivel:"Mega", tipo:"Homem-Dragão", atributo:"Vacina", hp:94, ataque:97, defesa:92, velocidade:84, inteligencia:80},
-  {nome:"MetalGarurumon", nivel:"Mega", tipo:"Ciborgue", atributo:"Dados", hp:92, ataque:94, defesa:90, velocidade:96, inteligencia:86},
-  {nome:"Seraphimon", nivel:"Mega", tipo:"Serafim", atributo:"Vacina", hp:93, ataque:95, defesa:91, velocidade:82, inteligencia:97},
-  {nome:"Omnimon", nivel:"Mega", tipo:"Cavaleiro Sagrado", atributo:"Vacina", hp:98, ataque:99, defesa:96, velocidade:92, inteligencia:94}
+const IMG = "https://digi-api.com/images/digimon/w/";
+const CORES = { "Vacina":"#4cc9f0", "Dados":"#06d6a0", "Vírus":"#ef476f", "Livre":"#ffd166" };
+const NIVEIS = ["Infantil","Adulto","Perfeito","Mega"];
+
+// Linhas evolutivas clássicas. img = nome do arquivo na Digi-API (verificado).
+// stats: [HP, ATK, DEF, SPD] ilustrativos, escala 0–100.
+const LINHAS = [
+  { nome:"Linha do Agumon", membros:[
+    {n:"Agumon", img:"Agumon", nivel:"Infantil", atributo:"Vacina", tipo:"Réptil", stats:[52,55,48,50]},
+    {n:"Greymon", img:"Greymon", nivel:"Adulto", atributo:"Vacina", tipo:"Dinossauro", stats:[70,74,66,55]},
+    {n:"MetalGreymon", img:"Metal_Greymon", nivel:"Perfeito", atributo:"Vacina", tipo:"Ciborgue", stats:[84,88,80,62]},
+    {n:"WarGreymon", img:"War_Greymon", nivel:"Mega", atributo:"Vacina", tipo:"Guerreiro Dragão", stats:[95,98,92,88]},
+  ]},
+  { nome:"Linha do Gabumon", membros:[
+    {n:"Gabumon", img:"Gabumon", nivel:"Infantil", atributo:"Dados", tipo:"Réptil", stats:[50,52,50,56]},
+    {n:"Garurumon", img:"Garurumon", nivel:"Adulto", atributo:"Vacina", tipo:"Fera", stats:[68,72,62,78]},
+    {n:"WereGarurumon", img:"Were_Garurumon", nivel:"Perfeito", atributo:"Vacina", tipo:"Fera Humanoide", stats:[80,85,74,86]},
+    {n:"MetalGarurumon", img:"Metal_Garurumon", nivel:"Mega", atributo:"Dados", tipo:"Ciborgue", stats:[92,94,90,97]},
+  ]},
+  { nome:"Linha do Patamon", membros:[
+    {n:"Patamon", img:"Patamon", nivel:"Infantil", atributo:"Dados", tipo:"Mamífero", stats:[46,44,42,58]},
+    {n:"Angemon", img:"Angemon", nivel:"Adulto", atributo:"Vacina", tipo:"Anjo", stats:[64,70,62,72]},
+    {n:"MagnaAngemon", img:"Holy_Angemon", nivel:"Perfeito", atributo:"Vacina", tipo:"Arcanjo", stats:[80,86,80,82]},
+    {n:"Seraphimon", img:"Seraphimon", nivel:"Mega", atributo:"Vacina", tipo:"Serafim", stats:[94,96,94,84]},
+  ]},
+  { nome:"Linha da Gatomon", membros:[
+    {n:"Gatomon", img:"Tailmon", nivel:"Adulto", atributo:"Livre", tipo:"Fera Sagrada", stats:[60,66,56,84]},
+    {n:"Angewomon", img:"Angewomon", nivel:"Perfeito", atributo:"Vacina", tipo:"Arcanjo", stats:[78,84,76,88]},
+    {n:"Magnadramon", img:"Holydramon", nivel:"Mega", atributo:"Vacina", tipo:"Dragão Sagrado", stats:[93,95,90,90]},
+  ]},
+  { nome:"Linha do Tentomon", membros:[
+    {n:"Tentomon", img:"Tentomon", nivel:"Infantil", atributo:"Vacina", tipo:"Inseto", stats:[48,50,54,52]},
+    {n:"Kabuterimon", img:"Kabuterimon", nivel:"Adulto", atributo:"Vacina", tipo:"Inseto", stats:[72,74,76,64]},
+    {n:"MegaKabuterimon", img:"Atlur_Kabuterimon_(Red)", nivel:"Perfeito", atributo:"Vacina", tipo:"Inseto", stats:[88,90,92,70]},
+  ]},
+  { nome:"Linha da Palmon", membros:[
+    {n:"Palmon", img:"Palmon", nivel:"Infantil", atributo:"Dados", tipo:"Planta", stats:[50,46,48,54]},
+    {n:"Togemon", img:"Togemon", nivel:"Adulto", atributo:"Dados", tipo:"Planta", stats:[74,70,72,44]},
+    {n:"Lillymon", img:"Lilimon", nivel:"Perfeito", atributo:"Dados", tipo:"Fada", stats:[76,82,70,92]},
+  ]},
+  { nome:"Linha do Gomamon", membros:[
+    {n:"Gomamon", img:"Gomamon", nivel:"Infantil", atributo:"Vacina", tipo:"Fera Marinha", stats:[54,50,52,56]},
+    {n:"Ikkakumon", img:"Ikkakumon", nivel:"Adulto", atributo:"Vacina", tipo:"Fera Marinha", stats:[76,72,74,50]},
+    {n:"Zudomon", img:"Zudomon", nivel:"Perfeito", atributo:"Vacina", tipo:"Fera Marinha", stats:[90,88,90,58]},
+  ]},
+  { nome:"Linha da Biyomon", membros:[
+    {n:"Biyomon", img:"Piyomon", nivel:"Infantil", atributo:"Vacina", tipo:"Ave", stats:[46,50,44,66]},
+    {n:"Birdramon", img:"Birdramon", nivel:"Adulto", atributo:"Vacina", tipo:"Ave Gigante", stats:[66,72,58,84]},
+    {n:"Garudamon", img:"Garudamon", nivel:"Perfeito", atributo:"Vacina", tipo:"Homem-Pássaro", stats:[82,88,78,90]},
+  ]},
 ];
 
-const ATRIBUTOS = [
-  {chave:"hp", rotulo:"HP"},
-  {chave:"ataque", rotulo:"Ataque"},
-  {chave:"defesa", rotulo:"Defesa"},
-  {chave:"velocidade", rotulo:"Velocidade"},
-  {chave:"inteligencia", rotulo:"Inteligência"}
-];
+const TODOS = [];
+LINHAS.forEach((linha, li) => linha.membros.forEach((m, mi) => {
+  TODOS.push(Object.assign({}, m, { linha: li, indice: mi, linhaNome: linha.nome,
+    poder: m.stats.reduce((a,b)=>a+b,0) }));
+}));
+const porNome = n => TODOS.find(d => d.n === n);
 
-/* Estado: até 2 nomes selecionados para comparar */
-let selecionados = ["WarGreymon", "MetalGarurumon"];
+const estado = { busca:"", atributo:"Todos", nivel:"Todos",
+  selecionado:"Agumon", comparar:[], evoluindo:false };
 
-const $ = (id) => document.getElementById(id);
-const grade = $("grade"), vazio = $("vazio"), contagem = $("contagem");
+const $ = id => document.getElementById(id);
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 
-/* Preenche um <select> com valores únicos ordenados */
-function preencherSelect(id, valores) {
-  const sel = $(id);
-  [...new Set(valores)].sort((a,b)=>a.localeCompare(b,"pt-BR")).forEach(v=>{
-    const opt=document.createElement("option"); opt.value=v; opt.textContent=v; sel.appendChild(opt);
-  });
-}
-preencherSelect("filtro-nivel", DIGIMON.map(d=>d.nivel));
-preencherSelect("filtro-tipo", DIGIMON.map(d=>d.tipo));
-preencherSelect("filtro-atributo", DIGIMON.map(d=>d.atributo));
-
-/* Iniciais para o avatar CSS (sem imagens protegidas) */
-function iniciais(nome){ return nome.replace(/[^A-Za-zÀ-ÿ]/g,"").slice(0,2).toUpperCase(); }
-
-/* Escapa texto antes de injetar no HTML */
-function esc(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-
-function barrasHTML(d){
-  return ATRIBUTOS.map(a=>`
-    <div class="stat">
-      <span>${a.rotulo}</span>
-      <span class="bar" role="img" aria-label="${a.rotulo}: ${d[a.chave]} de 100"><i style="width:${d[a.chave]}%"></i></span>
-      <b>${d[a.chave]}</b>
-    </div>`).join("");
+function filtrados(){
+  return TODOS.filter(d =>
+    (estado.atributo==="Todos" || d.atributo===estado.atributo) &&
+    (estado.nivel==="Todos" || d.nivel===estado.nivel) &&
+    norm(d.n).includes(norm(estado.busca.trim())));
 }
 
-function filtrar(){
-  const busca = $("busca").value.trim().toLowerCase();
-  const nivel = $("filtro-nivel").value, tipo = $("filtro-tipo").value, atributo = $("filtro-atributo").value;
-  return DIGIMON.filter(d =>
-    (!busca || d.nome.toLowerCase().includes(busca)) &&
-    (!nivel || d.nivel===nivel) && (!tipo || d.tipo===tipo) && (!atributo || d.atributo===atributo)
-  );
+function montarChips(el, valores, grupo){
+  el.innerHTML = valores.map(v =>
+    `<button type="button" class="chip" data-grupo="${grupo}" data-valor="${v}"
+      aria-pressed="${estado[grupo]===v}">${v}</button>`).join("");
+  el.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => {
+    estado[grupo] = c.dataset.valor; render();
+  }));
 }
 
-function renderizar(){
-  const lista = filtrar();
-  contagem.textContent = `${lista.length} de ${DIGIMON.length} Digimon exibidos` +
-    (selecionados.length ? ` · selecionados para comparar: ${selecionados.join(" × ")}` : "");
-  vazio.hidden = lista.length > 0;
-  grade.innerHTML = lista.map(d=>{
-    const sel = selecionados.includes(d.nome);
-    return `<article class="card" aria-selected="${sel}">
-      <div class="card-top">
-        <div class="avatar" data-attr="${esc(d.atributo)}" aria-hidden="true">${esc(iniciais(d.nome))}</div>
-        <div><h2>${esc(d.nome)}</h2><p class="meta">${esc(d.nivel)} · ${esc(d.tipo)}</p></div>
-      </div>
-      <div class="tags">
-        <span class="tag attr" data-attr="${esc(d.atributo)}">${esc(d.atributo)}</span>
-        <span class="tag">${esc(d.nivel)}</span><span class="tag">${esc(d.tipo)}</span>
-      </div>
-      <div>${barrasHTML(d)}</div>
-      <button type="button" class="select-btn ${sel?"":"secondary"}" data-nome="${esc(d.nome)}" aria-pressed="${sel}">
-        ${sel ? "✓ Selecionado — clique para remover" : "Selecionar para comparar"}
-      </button>
-    </article>`;
+function renderKpis(lista){
+  $("kpiTotal").textContent = lista.length;
+  $("kpiTotalSub").textContent = `de ${TODOS.length} no painel`;
+  $("kpiPoder").textContent = lista.length
+    ? Math.round(lista.reduce((a,d)=>a+d.poder,0)/lista.length) : "–";
+  const max = Math.max(1, ...Object.keys(CORES).map(a => lista.filter(d=>d.atributo===a).length));
+  $("kpiAtributos").innerHTML = Object.keys(CORES).map(a => {
+    const q = lista.filter(d=>d.atributo===a).length;
+    return `<div class="row"><span>${a}</span>
+      <span class="track"><span class="fill" style="display:block;width:${q/max*100}%;background:${CORES[a]}"></span></span>
+      <b>${q}</b></div>`;
   }).join("");
-  grade.querySelectorAll("[data-nome]").forEach(btn=>{
-    btn.addEventListener("click", ()=>alternarSelecao(btn.dataset.nome));
+  const top = lista.slice().sort((a,b)=>b.poder-a.poder)[0];
+  $("kpiTop").textContent = top ? top.n : "–";
+  $("kpiTopSub").textContent = top ? `poder total ${top.poder} · ${top.nivel}` : "maior poder total";
+  $("status").textContent = lista.length
+    ? `${lista.length} Digimon no filtro atual.` : "Nenhum Digimon com esses filtros.";
+}
+
+function renderGrid(lista){
+  $("grid").innerHTML = lista.length ? lista.map(d => `
+    <article class="card ${estado.selecionado===d.n?"selecionado":""}" style="--cor:${CORES[d.atributo]}"
+      data-nome="${d.n}" tabindex="0" role="button" aria-label="Abrir ficha de ${d.n}">
+      <div class="art"><img src="${IMG}${d.img}.png" alt="Arte de ${d.n}" loading="lazy"
+        onerror="this.style.display='none'"></div>
+      <h3>${d.n}</h3>
+      <p class="meta"><span class="pill">${d.atributo}</span> ${d.nivel} · ${d.tipo}</p>
+      <div class="power"><span>Poder total (ilustrativo)</span><b>${d.poder}</b></div>
+      <div class="track"><div class="fill" style="width:${d.poder/4}%;background:${CORES[d.atributo]}"></div></div>
+      <div class="acoes">
+        <button type="button" data-acao="ficha">Ficha</button>
+        <button type="button" data-acao="comparar" aria-pressed="${estado.comparar.includes(d.n)}">
+          ${estado.comparar.includes(d.n) ? "✓ No duelo" : "Comparar"}</button>
+      </div>
+    </article>`).join("")
+    : `<p class="vazio">Nenhum Digimon encontrado. Limpe os filtros para ver a coleção inteira.</p>`;
+
+  $("grid").querySelectorAll(".card").forEach(card => {
+    const nome = card.dataset.nome;
+    card.addEventListener("click", e => {
+      const btn = e.target.closest("button");
+      if (btn && btn.dataset.acao === "comparar") { alternarComparar(nome); return; }
+      selecionar(nome);
+    });
+    card.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selecionar(nome); }
+    });
   });
-  renderizarComparacao();
 }
 
-/* Mantém no máximo 2 selecionados (o 3º substitui o mais antigo) */
-function alternarSelecao(nome){
-  if (selecionados.includes(nome)) selecionados = selecionados.filter(n=>n!==nome);
-  else { selecionados.push(nome); if (selecionados.length>2) selecionados.shift(); }
-  renderizar();
+function renderChart(lista){
+  const coresNivel = { Infantil:"#06d6a0", Adulto:"#4cc9f0", Perfeito:"#ffd166", Mega:"#ef476f" };
+  $("chart").innerHTML = NIVEIS.map(nivel => {
+    const grupo = lista.filter(d => d.nivel === nivel);
+    const media = grupo.length ? Math.round(grupo.reduce((a,d)=>a+d.poder,0)/grupo.length) : 0;
+    return `<div class="row"><span>${nivel}</span>
+      <span class="track"><span class="fill" style="display:block;width:${media/4}%;background:${coresNivel[nivel]}"></span></span>
+      <b>${media || "–"}</b></div>`;
+  }).join("");
 }
 
-function total(d){ return ATRIBUTOS.reduce((s,a)=>s+d[a.chave],0); }
+function barras(d){
+  const rotulos = ["HP","ATK","DEF","SPD"];
+  const cores = ["#06d6a0","#ef476f","#4cc9f0","#ffd166"];
+  return `<div class="barras">` + d.stats.map((v,i) => `
+    <div class="barra"><span>${rotulos[i]}</span>
+      <span class="track"><span class="fill" style="display:block;width:${v}%;background:${cores[i]}"></span></span>
+      <b>${v}</b></div>`).join("") + `</div>
+    <p class="hint" style="margin:0">HP/ATK/DEF/SPD ilustrativos · Poder total <b style="color:var(--yellow)">${d.poder}</b></p>`;
+}
 
-function renderizarComparacao(){
-  const box = $("comparacao");
-  if (selecionados.length < 2){
-    box.innerHTML = `<p>Selecione ${2-selecionados.length} Digimon a mais para ver a comparação lado a lado.</p>`;
+function renderDetalhe(){
+  const d = porNome(estado.selecionado) || TODOS[0];
+  const linha = LINHAS[d.linha];
+  const proximo = linha.membros[d.indice + 1];
+  $("detalhe").innerHTML = `
+    <h2>📟 Digidex</h2>
+    <p class="hint">${d.linhaNome} · ficha do Digimon selecionado</p>
+    <div class="tela" id="tela" style="--cor:${CORES[d.atributo]}">
+      <img id="telaImg" src="${IMG}${d.img}.png" alt="Arte de ${d.n}"
+        onerror="this.style.display='none'">
+      <div class="scan"></div><div class="flash" id="flash"></div>
+    </div>
+    <div class="anuncio" id="anuncio" role="status"></div>
+    <h3 style="margin:2px 0;font-size:1.6rem" id="detNome">${d.n}</h3>
+    <p class="meta" id="detMeta"><span class="pill" style="--cor:${CORES[d.atributo]}">${d.atributo}</span>
+      ${d.nivel} · ${d.tipo}</p>
+    <div id="detBarras">${barras(d)}</div>
+    <label style="margin-top:16px">Linha de evolução (clique para navegar)</label>
+    <div class="linha-evo">${linha.membros.map((m,i) => `
+      ${i ? '<span class="seta">➜</span>' : ""}
+      <button type="button" class="evo ${i===d.indice?"atual":""}" data-nome="${m.n}">
+        <img src="${IMG}${m.img}.png" alt="" loading="lazy" onerror="this.style.display='none'">
+        ${m.n}<br><small>${m.nivel}</small></button>`).join("")}
+    </div>
+    <div class="progresso" aria-hidden="true"><div id="evoBarra"></div></div>
+    <button id="btnEvoluir" type="button" ${proximo && !estado.evoluindo ? "" : "disabled"}>
+      ${proximo ? `⚡ EVOLUIR para ${proximo.n}` : "★ FORMA FINAL ★"}</button>`;
+
+  $("detalhe").querySelectorAll(".evo").forEach(b =>
+    b.addEventListener("click", () => { if (!estado.evoluindo) selecionar(b.dataset.nome); }));
+  const btn = $("btnEvoluir");
+  if (btn && proximo) btn.addEventListener("click", () => evoluir(d, proximo));
+}
+
+function selecionar(nome){
+  estado.selecionado = nome;
+  renderGrid(filtrados());
+  renderDetalhe();
+}
+
+function alternarComparar(nome){
+  const i = estado.comparar.indexOf(nome);
+  if (i >= 0) estado.comparar.splice(i,1);
+  else { estado.comparar.push(nome); if (estado.comparar.length > 2) estado.comparar.shift(); }
+  renderGrid(filtrados());
+  renderVs();
+}
+
+function renderVs(){
+  const [a, b] = estado.comparar.map(porNome);
+  if (!a || !b) {
+    $("vs").innerHTML = `<p class="hint">${a
+      ? `⚔️ <b>${a.n}</b> aguardando oponente — escolha mais um cartão.`
+      : "Selecione dois Digimon com o botão “Comparar” nos cartões."}</p>`;
     return;
   }
-  const [a,b] = selecionados.map(n=>DIGIMON.find(d=>d.nome===n));
-  let vitoriasA=0, vitoriasB=0;
-  const linhas = ATRIBUTOS.map(attr=>{
-    const va=a[attr.chave], vb=b[attr.chave];
-    let vencedor="Empate";
-    if (va>vb){ vencedor=a.nome; vitoriasA++; } else if (vb>va){ vencedor=b.nome; vitoriasB++; }
-    return `<tr><th scope="row">${attr.rotulo}</th>
-      <td class="${va>vb?"winner":""}">${va}${va>vb?" 🏆":""}</td>
-      <td class="${vb>va?"winner":""}">${vb}${vb>va?" 🏆":""}</td>
-      <td>${esc(vencedor)}</td></tr>`;
+  const rotulos = ["HP","ATK","DEF","SPD"];
+  let pa = 0, pb = 0;
+  const linhas = rotulos.map((r,i) => {
+    if (a.stats[i] > b.stats[i]) pa++; else if (b.stats[i] > a.stats[i]) pb++;
+    return `<div class="vs-row">
+      <span class="lado"><b>${a.stats[i]}</b><span class="track">
+        <span class="fill" style="display:block;width:${a.stats[i]}%;background:${CORES[a.atributo]}"></span></span></span>
+      <b style="text-align:center">${r}</b>
+      <span class="lado dir"><span class="track">
+        <span class="fill" style="display:block;width:${b.stats[i]}%;background:${CORES[b.atributo]}"></span></span>
+        <b>${b.stats[i]}</b></span></div>`;
   }).join("");
-  const placar = vitoriasA===vitoriasB ? "Empate geral!" :
-    `${vitoriasA>vitoriasB?a.nome:b.nome} vence por ${Math.max(vitoriasA,vitoriasB)} a ${Math.min(vitoriasA,vitoriasB)} nos atributos.`;
-  const lutador = (d,v)=>`<div class="fighter">
-      <h3>${esc(d.nome)}</h3>
-      <p class="meta">${esc(d.nivel)} · ${esc(d.tipo)} · ${esc(d.atributo)}</p>
-      <p><span class="score">${total(d)}</span> <span class="meta">pontos totais (ilustrativos) · ${v} atributo(s) vencido(s)</span></p>
-      ${barrasHTML(d)}
-    </div>`;
-  box.innerHTML = `
-    <div class="vs">${lutador(a,vitoriasA)}<div class="vs-badge" aria-hidden="true">VS</div>${lutador(b,vitoriasB)}</div>
-    <table>
-      <caption>Resultado por atributo — ${esc(placar)}</caption>
-      <thead><tr><th scope="col">Atributo</th><th scope="col">${esc(a.nome)}</th><th scope="col">${esc(b.nome)}</th><th scope="col">Vencedor</th></tr></thead>
-      <tbody>${linhas}</tbody>
-    </table>`;
+  const vencedor = a.poder === b.poder ? "Empate técnico!"
+    : `🏆 ${(a.poder > b.poder ? a : b).n} vence no poder total (${Math.max(a.poder,b.poder)} × ${Math.min(a.poder,b.poder)})`;
+  $("vs").innerHTML = `
+    <div class="vs-head">
+      <div><img src="${IMG}${a.img}.png" alt="Arte de ${a.n}" onerror="this.style.display='none'">
+        <h3 style="margin:4px 0 0">${a.n}</h3><span class="meta">${a.nivel} · ${a.atributo}</span></div>
+      <div class="vs-badge">VS</div>
+      <div><img src="${IMG}${b.img}.png" alt="Arte de ${b.n}" onerror="this.style.display='none'">
+        <h3 style="margin:4px 0 0">${b.n}</h3><span class="meta">${b.nivel} · ${b.atributo}</span></div>
+    </div>
+    ${linhas}
+    <p style="text-align:center;font-weight:800;margin:14px 0 0">${vencedor}
+      <span class="meta">· atributos vencidos: ${pa} × ${pb}</span></p>`;
 }
 
-/* Eventos dos filtros */
-["busca","filtro-nivel","filtro-tipo","filtro-atributo"].forEach(id=>{
-  $(id).addEventListener("input", renderizar);
-  $(id).addEventListener("change", renderizar);
+/* ===== Animação de evolução ===== */
+function evoluir(atual, proximo){
+  if (estado.evoluindo) return;
+  estado.evoluindo = true;
+  const tela = $("tela"), img = $("telaImg"), flash = $("flash"),
+        anuncio = $("anuncio"), barra = $("evoBarra"), btn = $("btnEvoluir");
+  btn.disabled = true;
+  anuncio.textContent = `⚡ ${atual.n} está evoluindo…`;
+  tela.classList.add("evoluindo");
+
+  // Partículas de dados digitais subindo pela tela
+  const simbolos = ["0","1","◆","▲","✦","01","10"];
+  for (let i = 0; i < 42; i++) {
+    const p = document.createElement("span");
+    p.className = "particula";
+    p.textContent = simbolos[i % simbolos.length];
+    p.style.left = (6 + Math.random() * 88) + "%";
+    p.style.bottom = (4 + Math.random() * 22) + "%";
+    p.style.fontSize = (11 + Math.random() * 15) + "px";
+    p.style.setProperty("--dx", (Math.random() * 90 - 45) + "px");
+    p.style.setProperty("--rot", (Math.random() * 160 - 80) + "deg");
+    p.style.animationDelay = (Math.random() * 0.9) + "s";
+    tela.appendChild(p);
+    setTimeout(() => p.remove(), 2600);
+  }
+
+  // Barra de progresso + alternância de silhueta (clássico da franquia)
+  let progresso = 0, mostrandoProximo = false;
+  const timer = setInterval(() => {
+    progresso = Math.min(100, progresso + 4);
+    barra.style.width = progresso + "%";
+    if (progresso > 35 && progresso < 92) {
+      mostrandoProximo = !mostrandoProximo;
+      img.src = IMG + (mostrandoProximo ? proximo.img : atual.img) + ".png";
+      tela.classList.toggle("silhueta", true);
+    }
+    if (progresso >= 100) {
+      clearInterval(timer);
+      flash.style.transition = "none"; flash.style.opacity = "0.95";
+      requestAnimationFrame(() => {
+        flash.style.transition = "opacity .7s ease"; flash.style.opacity = "0";
+      });
+      tela.classList.remove("evoluindo", "silhueta");
+      estado.evoluindo = false;
+      estado.selecionado = proximo.n;
+      renderGrid(filtrados());
+      renderDetalhe();
+      $("anuncio").textContent = `🎉 ${atual.n} evoluiu para ${proximo.n}!`;
+    }
+  }, 70);
+}
+
+function render(){
+  montarChips($("chipsAtributo"), ["Todos", ...Object.keys(CORES)], "atributo");
+  montarChips($("chipsNivel"), ["Todos", ...NIVEIS], "nivel");
+  const lista = filtrados();
+  renderKpis(lista);
+  renderGrid(lista);
+  renderChart(lista);
+  renderDetalhe();
+  renderVs();
+}
+
+$("busca").addEventListener("input", e => {
+  estado.busca = e.target.value;
+  const lista = filtrados();
+  renderKpis(lista); renderGrid(lista); renderChart(lista);
 });
-$("filtros").addEventListener("submit", e=>e.preventDefault());
-$("limpar").addEventListener("click", ()=>{
-  $("busca").value=""; $("filtro-nivel").value=""; $("filtro-tipo").value=""; $("filtro-atributo").value="";
-  renderizar(); $("busca").focus();
+$("limpar").addEventListener("click", () => {
+  estado.busca = ""; estado.atributo = "Todos"; estado.nivel = "Todos";
+  $("busca").value = ""; render();
 });
 
-/* Primeira renderização */
-renderizar();
+render();
 </script>
 </body>
 </html>
