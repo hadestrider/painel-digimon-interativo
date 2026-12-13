@@ -98,7 +98,7 @@ input[type=search]{width:100%;padding:12px 14px;border-radius:12px;border:1px so
   padding:11px 16px;border-radius:12px;cursor:pointer;font-weight:800;transition:.18s}
 .btn:hover{border-color:var(--cyan);transform:translateY(-1px)}
 /* ===== Layout principal ===== */
-.layout{display:grid;grid-template-columns:1.65fr 1fr;gap:18px;align-items:start}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:18px;align-items:start}
 @media(max-width:1020px){.layout{grid-template-columns:1fr}}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:12px}
 .card{background:linear-gradient(170deg,rgba(255,255,255,.06),transparent 42%),var(--panel);
@@ -131,8 +131,14 @@ input[type=search]{width:100%;padding:12px 14px;border-radius:12px;border:1px so
 .card .acoes button[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
 .vazio{grid-column:1/-1;text-align:center;color:var(--muted);padding:38px 10px}
 /* ===== Ficha Digidex / detalhe ===== */
-.detalhe{position:sticky;top:16px}
-@media(max-width:1020px){.detalhe{position:static}}
+.detalhe{position:sticky;top:16px;width:100%;max-width:420px;justify-self:end;box-sizing:border-box}
+.detalhe.oculto{display:none}
+.layout:has(.detalhe.oculto){grid-template-columns:minmax(0,1fr)}
+.detalhe .fechar{position:absolute;top:10px;right:10px;z-index:6;width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:rgba(7,11,30,.85);color:var(--text);font-size:1.05rem;font-weight:900;cursor:pointer}
+.detalhe .fechar:hover{border-color:var(--pink);color:var(--pink)}
+.detalhe{position:sticky}
+@media(max-width:1020px){.detalhe{position:relative}}
+@media(max-width:1020px){.detalhe{position:static;max-width:560px;margin:0 auto;justify-self:center}}
 .tela{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--border);
   background:
     radial-gradient(circle at 50% 82%,color-mix(in srgb,var(--cor,var(--cyan)) 45%,transparent),transparent 64%),
@@ -140,8 +146,8 @@ input[type=search]{width:100%;padding:12px 14px;border-radius:12px;border:1px so
     linear-gradient(90deg,rgba(76,201,240,.12) 1px,transparent 1px),
     linear-gradient(180deg,#101a4a,#070b1e);
   background-size:auto,30px 30px,30px 30px,auto;
-  min-height:330px;display:grid;place-items:center;padding:22px}
-.tela img{max-height:300px;max-width:88%;object-fit:contain;filter:drop-shadow(0 16px 22px rgba(0,0,0,.6));position:relative;z-index:2}
+  min-height:270px;display:grid;place-items:center;padding:18px}
+.tela img{max-height:240px;max-width:82%;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 16px 22px rgba(0,0,0,.6));position:relative;z-index:2}
 .tela .scan{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.35;
   background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.35) 3px 4px)}
 .flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:4;pointer-events:none}
@@ -618,6 +624,7 @@ async function selecionar(id) {
   const cardAtual = document.querySelector(`[data-card="${d.id}"]`);
   if (cardAtual) cardAtual.classList.add("selecionado");
   renderFicha(d, null);
+  if (matchMedia("(max-width:1020px)").matches) $("detalhe").scrollIntoView({ behavior: "smooth", block: "start" });
   try { const det = await obterDetalhe(id); if (estado.selecionado === d) renderFicha(d, det); }
   catch (e) { if (estado.selecionado === d) renderFicha(d, { erro: true }); }
 }
@@ -633,7 +640,9 @@ function renderFicha(d, det) {
   const tipo = (det && det.types ? det.types.map(t=>t.type).join(", ") : d.tipo) || "—";
   const fields = d.fields && d.fields.length ? d.fields.join(" · ") : (det ? "Sem field registrado" : "carregando…");
   const skills = det && det.skills ? det.skills.slice(0,6).map(s=>s.skill).join(" · ") : "";
+  $("detalhe").classList.remove("oculto");
   $("detalhe").innerHTML = `
+    <button type="button" class="fechar" id="fecharFicha" aria-label="Fechar ficha">✕</button>
     <div class="tela" id="tela" style="--cor:${CORES[d.atributo]}">
       <img id="telaImg" src="${esc(d.img)}" alt="Arte de ${esc(d.nome)}">
       <div class="scan"></div><div class="flash" id="flash"></div>
@@ -652,6 +661,7 @@ function renderFicha(d, det) {
     <button id="btnEvoluir" type="button" ${proximo && !estado.evoluindo ? "" : "disabled"}>
       ${proximo ? "⚡ EVOLUIR para " + esc(proximo.digimon) : (det ? "★ FORMA FINAL ★" : "⏳ Carregando…")}
     </button>`;
+  $("fecharFicha").addEventListener("click", () => $("detalhe").classList.add("oculto"));
   $("detalhe").querySelectorAll(".evo").forEach(b => b.addEventListener("click", () => { if (!estado.evoluindo) selecionar(+b.dataset.id); }));
   const btn = $("btnEvoluir");
   if (btn && proximo) btn.addEventListener("click", () => evoluir(d, proximo));
@@ -722,6 +732,7 @@ document.addEventListener("keydown", e => {
   const digitando = alvo && (alvo.tagName === "INPUT" || alvo.tagName === "SELECT" || alvo.tagName === "TEXTAREA");
   if (e.key === "/" && !digitando) { e.preventDefault(); $("busca").focus(); $("busca").select(); }
   else if (e.key === "Escape" && alvo === $("busca") && estado.busca) { removerFiltro("busca"); }
+  else if (e.key === "Escape") { $("detalhe").classList.add("oculto"); }
 });
 addEventListener("scroll", () => { $("voltarTopo").classList.toggle("visivel", scrollY > 700); }, { passive: true });
 $("voltarTopo").addEventListener("click", () => $("colecao").scrollIntoView({ behavior: "smooth", block: "start" }));
