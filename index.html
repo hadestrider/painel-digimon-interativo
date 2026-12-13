@@ -167,6 +167,22 @@ input[type=search]{width:100%;padding:12px 14px;border-radius:12px;border:1px so
   background:linear-gradient(90deg,var(--yellow),var(--orange));box-shadow:0 10px 26px rgba(255,140,66,.4);transition:.18s}
 #btnEvoluir:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 14px 32px rgba(255,140,66,.55)}
 #btnEvoluir:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.acoes-evo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acoes-evo #btnEvoluir{width:auto}
+#btnDegenerar{padding:15px 8px;border:1px solid #7dd3fc;border-radius:14px;cursor:pointer;font-size:1.02rem;font-weight:900;letter-spacing:.1em;color:#e0f2fe;background:linear-gradient(90deg,#075985,#2563eb);box-shadow:0 10px 26px rgba(37,99,235,.35);transition:.18s}
+#btnDegenerar:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 14px 32px rgba(37,99,235,.5)}
+#btnDegenerar:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.tela.degenerando img{animation:encolher .14s infinite}
+@keyframes encolher{0%{transform:scale(1)}50%{transform:scale(.82) rotate(-2deg)}100%{transform:scale(.94)}}
+.particula.cai{animation-name:cair;color:#7dd3fc;text-shadow:0 0 10px #38bdf8}
+@keyframes cair{to{transform:translate(var(--dx),190px) rotate(var(--rot)) scale(.4);opacity:0}}
+/* Árvore de evolução */
+.arvore-evo{border:1px solid var(--border);border-radius:16px;padding:12px;background:rgba(7,11,30,.55);margin-top:8px}
+.arvore-evo h4{margin:0 0 10px;font-size:1rem;color:var(--yellow)}
+.arvore-nivel{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin}
+.arvore-nivel .evo{flex:0 0 86px}
+.arvore-seta{text-align:center;color:var(--cyan);font-weight:900;line-height:1;margin:2px 0 6px}
+.arvore-rotulo{font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:4px 0}
 .barras{display:grid;gap:9px;margin:14px 0}
 .barra{display:grid;grid-template-columns:44px 1fr 38px;gap:10px;align-items:center;font-size:.9rem}
 .barra .track{height:13px}
@@ -628,15 +644,30 @@ async function selecionar(id) {
   try { const det = await obterDetalhe(id); if (estado.selecionado === d) renderFicha(d, det); }
   catch (e) { if (estado.selecionado === d) renderFicha(d, { erro: true }); }
 }
-function botoesEvo(lista, atualId) {
-  if (!lista || !lista.length) return `<p class="hint">Nenhuma registrada na API.</p>`;
-  return `<div class="linha-evo">` + lista.slice(0, 24).map(e =>
-    `<button type="button" class="evo ${e.id===atualId?"atual":""}" data-id="${e.id}" title="${esc(e.condition || e.digimon)}"><img loading="lazy" decoding="async" src="${esc(e.image)}" alt="${esc(e.digimon)}">${esc(e.digimon)}</button>`).join("") + `</div>` +
-    (lista.length > 24 ? `<p class="hint">…e mais ${lista.length-24} na API.</p>` : "");
+function noEvo(e, atualId) {
+  return `<button type="button" class="evo ${e.id===atualId?"atual":""}" data-id="${e.id}" title="${esc(e.condition || e.digimon)}"><img loading="lazy" decoding="async" src="${esc(e.image)}" alt="${esc(e.digimon)}">${esc(e.digimon)}</button>`;
+}
+function arvoreEvo(d, det) {
+  if (!det) return `<div class="arvore-evo"><h4>🌳 Árvore de evolução</h4><p class="hint">Carregando árvore da Digi-API…</p></div>`;
+  if (det.erro) return `<div class="arvore-evo"><h4>🌳 Árvore de evolução</h4><p class="hint">Não foi possível carregar as evoluções agora.</p></div>`;
+  const anteriores = det.priorEvolutions || [], proximas = det.nextEvolutions || [];
+  const nivel = (rotulo, lista) => lista.length
+    ? `<p class="arvore-rotulo">${rotulo} (${lista.length})</p><div class="arvore-nivel">${lista.map(e=>noEvo(e,d.id)).join("")}</div>`
+    : `<p class="arvore-rotulo">${rotulo}</p><p class="hint">Nenhuma registrada na API.</p>`;
+  return `<div class="arvore-evo"><h4>🌳 Árvore de evolução</h4>
+    ${nivel("⬇️ Vem de", anteriores)}
+    <div class="arvore-seta">▼</div>
+    <p class="arvore-rotulo">⭐ Forma atual</p>
+    <div class="arvore-nivel"><button type="button" class="evo atual" data-id="${d.id}"><img loading="lazy" decoding="async" src="${esc(d.img)}" alt="${esc(d.nome)}">${esc(d.nome)}</button></div>
+    <div class="arvore-seta">▼</div>
+    ${nivel("⬆️ Pode evoluir para", proximas)}
+    <p class="hint">Clique em qualquer nó da árvore para navegar. Ramificações rolam na horizontal.</p></div>`;
 }
 function renderFicha(d, det) {
   const proximas = det && !det.erro ? (det.nextEvolutions || []) : [];
+  const anteriores = det && !det.erro ? (det.priorEvolutions || []) : [];
   const proximo = proximas[0] || null;
+  const anterior = anteriores[0] || null;
   const tipo = (det && det.types ? det.types.map(t=>t.type).join(", ") : d.tipo) || "—";
   const fields = d.fields && d.fields.length ? d.fields.join(" · ") : (det ? "Sem field registrado" : "carregando…");
   const skills = det && det.skills ? det.skills.slice(0,6).map(s=>s.skill).join(" · ") : "";
@@ -653,31 +684,36 @@ function renderFicha(d, det) {
     <p class="meta">Tipo: ${esc(tipo)}<br>🌍 Região/Field: ${esc(fields)}${skills ? `<br>✨ Técnicas: ${esc(skills)}` : ""}</p>
     ${barras(d)}
     <p class="hint">HP/ATK/DEF/SPD ilustrativos (semente id+nível). Poder total: <strong>${poder(d)}</strong></p>
-    <label style="margin-top:16px">⬆️ Próximas evoluções (clique para navegar)</label>
-    ${det ? botoesEvo(proximas, d.id) : `<p class="hint">Carregando evoluções da API…</p>`}
-    <label style="margin-top:10px">⬇️ Evoluções anteriores</label>
-    ${det ? botoesEvo(det.priorEvolutions || [], d.id) : `<p class="hint">…</p>`}
+    ${arvoreEvo(d, det)}
     <div class="progresso" aria-hidden="true"><div id="evoBarra"></div></div>
-    <button id="btnEvoluir" type="button" ${proximo && !estado.evoluindo ? "" : "disabled"}>
-      ${proximo ? "⚡ EVOLUIR para " + esc(proximo.digimon) : (det ? "★ FORMA FINAL ★" : "⏳ Carregando…")}
-    </button>`;
+    <div class="acoes-evo">
+      <button id="btnDegenerar" type="button" ${anterior && !estado.evoluindo ? "" : "disabled"}>
+        ${anterior ? "↩️ DEGENERAR para " + esc(anterior.digimon) : (det ? "🌱 FORMA INICIAL" : "⏳ Carregando…")}
+      </button>
+      <button id="btnEvoluir" type="button" ${proximo && !estado.evoluindo ? "" : "disabled"}>
+        ${proximo ? "⚡ EVOLUIR para " + esc(proximo.digimon) : (det ? "★ FORMA FINAL ★" : "⏳ Carregando…")}
+      </button>
+    </div>`;
   $("fecharFicha").addEventListener("click", () => $("detalhe").classList.add("oculto"));
   $("detalhe").querySelectorAll(".evo").forEach(b => b.addEventListener("click", () => { if (!estado.evoluindo) selecionar(+b.dataset.id); }));
   const btn = $("btnEvoluir");
-  if (btn && proximo) btn.addEventListener("click", () => evoluir(d, proximo));
+  if (btn && proximo) btn.addEventListener("click", () => transformar(d, proximo, "evoluir"));
+  const btnD = $("btnDegenerar");
+  if (btnD && anterior) btnD.addEventListener("click", () => transformar(d, anterior, "degenerar"));
 }
-function evoluir(atual, proximo) {
+function transformar(atual, alvo, direcao) {
   if (estado.evoluindo) return;
   estado.evoluindo = true;
-  const tela = $("tela"), img = $("telaImg"), flash = $("flash"), anuncio = $("anuncio"), barra = $("evoBarra"), btn = $("btnEvoluir");
-  if (btn) btn.disabled = true;
-  anuncio.textContent = `⚡ ${atual.nome} está evoluindo…`;
-  tela.classList.add("evoluindo");
+  const degenerar = direcao === "degenerar";
+  const tela = $("tela"), img = $("telaImg"), flash = $("flash"), anuncio = $("anuncio"), barra = $("evoBarra");
+  ["btnEvoluir","btnDegenerar"].forEach(id => { const b = $(id); if (b) b.disabled = true; });
+  anuncio.textContent = degenerar ? `↩️ ${atual.nome} está degenerando…` : `⚡ ${atual.nome} está evoluindo…`;
+  tela.classList.add(degenerar ? "degenerando" : "evoluindo");
   const simbolos = ["0","1","◆","✦","⬢"];
   for (let i = 0; i < 42; i++) {
     const p = document.createElement("span");
-    p.className = "particula"; p.textContent = simbolos[i % simbolos.length];
-    p.style.left = (8 + Math.random()*84) + "%"; p.style.bottom = (4 + Math.random()*22) + "%";
+    p.className = "particula" + (degenerar ? " cai" : ""); p.textContent = simbolos[i % simbolos.length];
+    p.style.left = (8 + Math.random()*84) + "%"; if (degenerar) p.style.top = (4 + Math.random()*22) + "%"; else p.style.bottom = (4 + Math.random()*22) + "%";
     p.style.setProperty("--dx", (Math.random()*120-60) + "px");
     p.style.setProperty("--rot", (Math.random()*260-130) + "deg");
     p.style.animationDelay = (Math.random()*0.9) + "s";
@@ -689,15 +725,15 @@ function evoluir(atual, proximo) {
   const timer = setInterval(() => {
     const t = Math.min(1, (performance.now()-inicio)/dur);
     barra.style.width = Math.round(t*100) + "%";
-    if (!reduz && t > 0.35 && t < 0.92) { silhueta = !silhueta; tela.classList.toggle("silhueta", silhueta); img.src = silhueta ? proximo.image : atual.img; }
+    if (!reduz && t > 0.35 && t < 0.92) { silhueta = !silhueta; tela.classList.toggle("silhueta", silhueta); img.src = silhueta ? alvo.image : atual.img; }
     if (t >= 1) {
       clearInterval(timer);
-      tela.classList.remove("evoluindo","silhueta"); flash.style.transition="none"; flash.style.opacity="0.95"; requestAnimationFrame(()=>{flash.style.transition="opacity .7s ease"; flash.style.opacity="0";});
+      tela.classList.remove("evoluindo","degenerando","silhueta"); flash.style.transition="none"; flash.style.opacity="0.95"; requestAnimationFrame(()=>{flash.style.transition="opacity .7s ease"; flash.style.opacity="0";});
       setTimeout(async () => {
         estado.evoluindo = false;
-        await selecionar(proximo.id);
+        await selecionar(alvo.id);
         const an = $("anuncio");
-        if (an) an.textContent = `🎉 ${atual.nome} evoluiu para ${proximo.digimon}!`;
+        if (an) an.textContent = degenerar ? `↩️ ${atual.nome} degenerou para ${alvo.digimon}!` : `🎉 ${atual.nome} evoluiu para ${alvo.digimon}!`;
       }, reduz ? 60 : 320);
     }
   }, 90);

@@ -18,8 +18,8 @@ Painel em **um único arquivo HTML** (HTML/CSS/JS embutidos, sem bibliotecas ext
 - **Região/field** (Nature Spirits, Nightmare Soldiers, Dragon's Roar, Metal Empire, Deep Savers, Wind Guardians, Jungle Troopers, Virus Busters, Dark Area, Unknown): a API ignora `?field=` na lista e `/field/:id` não lista membros, então o painel busca o detalhe de cada Digimon do conjunto filtrado (concorrência limitada a 8, com barra de progresso) e guarda os fields em **cache no navegador** (`localStorage`) — nas próximas visitas o filtro de região é instantâneo. Combinar região com atributo/nível/busca reduz o mapeamento.
 - **Grade em lotes** de 60 com botão "Carregar mais" e imagens `loading="lazy"` — performance com 1.488 itens.
 - **Gráfico de barras** de poder médio por nível sobre o filtro atual.
-- **Ficha Digidex**: arte, tipo, região/field, técnicas e **evoluções anteriores/próximas reais da API** (`priorEvolutions`/`nextEvolutions` do detalhe), clicáveis para navegar.
-- **Botão EVOLUIR ⚡** com animação completa: tremor, partículas de dados digitais, alternância de silhueta entre as formas, barra de progresso, flash e anúncio da nova forma.
+- **Ficha Digidex**: arte, tipo, região/field, técnicas e **árvore de evolução** (vem de ▼ forma atual ▼ pode evoluir para, com ramificações e imagens) a partir de `priorEvolutions`/`nextEvolutions` reais da API, nós clicáveis para navegar.
+- **Botões EVOLUIR ⚡ e DEGENERAR ↩️** com animação completa: evoluir tem tremor, partículas subindo, silhueta alternando, barra de progresso e flash; degenerar (voltar à forma anterior) tem encolhimento, partículas caindo e flash azul. Sem forma anterior/próxima, o botão mostra FORMA INICIAL/FINAL desabilitado.
 - **Comparação VS**: escolha dois cartões e veja barras espelhadas por atributo, placar e vencedor.
 - Responsivo, acessível (foco visível, `aria-pressed`, `role="status"`, `prefers-reduced-motion`).
 
